@@ -3,6 +3,7 @@ import {
   currentDay,
   localMinute,
   weekDays,
+  weekLabel,
   weekStart,
 } from '../../src/app/_planning/planning-dates';
 import {
@@ -14,6 +15,13 @@ import {
 } from '../../src/app/_planning/planning-sessions';
 import type { PlanningSession } from '../../src/app/_planning/types';
 const timezone = 'Europe/Brussels';
+it.each([
+  ['2026-11-23', '23–29 novembre 2026'],
+  ['2026-11-30', '30 novembre – 6 décembre 2026'],
+  ['2027-01-01', '28 décembre 2026 – 3 janvier 2027'],
+])('keeps the week label stable across server and browser locale spacing for %s', (day, label) => {
+  expect(weekLabel(day)).toBe(label);
+});
 function session(start: string, end: string, id = start): PlanningSession {
   return {
     id,

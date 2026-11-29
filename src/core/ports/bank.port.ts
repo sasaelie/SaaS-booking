@@ -17,6 +17,12 @@ export interface ProofImagePort {
   sanitize(bytes: Uint8Array): Promise<Result<Uint8Array>>;
 }
 export interface BankTransferRepositoryPort {
+  authorizeProofUpload(input: {
+    readonly organizationId: string;
+    readonly bookingId: string;
+    readonly version: number;
+    readonly now: Date;
+  }): Promise<Result<void>>;
   acknowledgeProofDeletion(
     organizationId: string,
     bookingId: string,

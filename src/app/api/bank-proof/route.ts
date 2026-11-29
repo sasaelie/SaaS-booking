@@ -9,6 +9,8 @@ import { resolveParticipantToken } from '../../../composition/participant';
 export async function POST(request: Request): Promise<Response> {
   const app = runtime();
   if (!app.ok) return Response.json({ success: false }, { status: HTTP_STATUS.UNAVAILABLE });
+  const limited = await app.value.limiter.accept(`proof:${clientSource(request.headers)}`);
+  if (!limited.ok) return Response.json({ success: false }, { status: HTTP_STATUS.RATE_LIMITED });
   const parsed = await boundedForm(
     request,
     PAYMENT_RULES.MAX_PROOF_FILE_SIZE_BYTES + HTTP_LIMITS.MULTIPART_OVERHEAD_BYTES,
@@ -23,8 +25,6 @@ export async function POST(request: Request): Promise<Response> {
     file.size > PAYMENT_RULES.MAX_PROOF_FILE_SIZE_BYTES
   )
     return Response.json({ success: false }, { status: HTTP_STATUS.BAD_REQUEST });
-  const limited = await app.value.limiter.accept(`proof:${clientSource(request.headers)}`);
-  if (!limited.ok) return Response.json({ success: false }, { status: HTTP_STATUS.RATE_LIMITED });
   const resolved = await resolveParticipantToken(token, request);
   const result = resolved.ok
     ? await administration(app.value, '').bank.submitProof({

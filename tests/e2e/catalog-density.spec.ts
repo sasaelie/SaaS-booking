@@ -39,6 +39,7 @@ test('counts only visible courses and preserves saved free placement on the sing
   await page.goto(`/${space.slug}`);
   await expect(page.locator('.catalog-activity')).toHaveCount(1);
   await expect(page.locator('.catalog-grid')).toHaveAttribute('data-density', 'poster');
+  await expect(page.locator('.catalog-activity')).toBeVisible();
   const largeHeight = await page
     .locator('.catalog-activity')
     .evaluate((e) => e.getBoundingClientRect().height);
@@ -49,6 +50,7 @@ test('counts only visible courses and preserves saved free placement on the sing
   await browserDatabase().query('UPDATE activities SET is_active=true WHERE id=$1', [other.id]);
   await page.reload();
   await expect(page.locator('.catalog-activity')).toHaveCount(2);
+  await expect(page.locator('.catalog-activity').first()).toBeVisible();
   const smallHeight = await page
     .locator('.catalog-activity')
     .first()
