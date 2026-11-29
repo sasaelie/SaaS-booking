@@ -1,4 +1,5 @@
 import { scheduleUploadCleanup } from './bank/upload-cleanup';
+import { authorizeProofUpload } from './bank/upload-access';
 import { and, eq } from 'drizzle-orm';
 import { bookings } from './schema';
 import { atomic } from './transaction';
@@ -12,6 +13,11 @@ import { ERROR_CODES, BOOKING_STATUSES, PAYMENT_MODES, JOB_TYPES } from '../../c
 import type { BankTransferRepositoryPort } from '../../core/ports/bank.port';
 export class DrizzleBankRepository implements BankTransferRepositoryPort {
   constructor(private readonly db: DrizzlePgDb) {}
+  authorizeProofUpload(
+    input: Parameters<BankTransferRepositoryPort['authorizeProofUpload']>[0],
+  ): Promise<Result<void>> {
+    return atomic(this.db, 'Bank', (tx) => authorizeProofUpload(tx, input));
+  }
   acknowledgeProofDeletion(
     organizationId: string,
     bookingId: string,

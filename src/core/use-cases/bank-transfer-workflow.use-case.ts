@@ -30,6 +30,8 @@ export class BankTransferWorkflowUseCase {
       if (!token.ok) return token;
       const header = validateBankProofBinary(input.fileBytes);
       if (!header.ok) return header;
+      const permitted = await this.deps.bankRepo.authorizeProofUpload({ ...token.value, now });
+      if (!permitted.ok) return permitted;
       const image = await this.deps.imagePort.sanitize(input.fileBytes);
       if (!image.ok) return image;
       const storageKey = `${token.value.organizationId}/${token.value.bookingId}/${crypto.randomUUID()}.png`;
