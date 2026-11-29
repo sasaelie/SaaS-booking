@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import Stripe from 'stripe';
 import { StripePaymentAdapter } from '../../src/adapters/payments/stripe-payment.adapter';
 const stripe = new Stripe('sk_test_local');
-const adapter = new StripePaymentAdapter(stripe, 'whsec_local');
+const adapter = new StripePaymentAdapter(stripe, 'whsec_local', false);
 const input = {
   organizationId: '11111111-1111-4111-8111-111111111111',
   bookingId: '22222222-2222-4222-8222-222222222222',
@@ -102,14 +102,12 @@ it('rejects a balance from a different organization', async () => {
   retrieve.mockRestore();
 });
 it('refunds Liberty with transfer reversal and the application fee, on the platform account', async () => {
-  const refund = vi
-    .spyOn(stripe.refunds, 'create')
-    .mockResolvedValue({
-      id: 're_local',
-      status: 'succeeded',
-      amount: 3000,
-      payment_intent: 'pi_local',
-    } as Stripe.Response<Stripe.Refund>);
+  const refund = vi.spyOn(stripe.refunds, 'create').mockResolvedValue({
+    id: 're_local',
+    status: 'succeeded',
+    amount: 3000,
+    payment_intent: 'pi_local',
+  } as Stripe.Response<Stripe.Refund>);
   await adapter.refundPayment({
     paymentReference: 'pi_local',
     amountCents: 3000,

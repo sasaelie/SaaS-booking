@@ -9,6 +9,7 @@ import Stripe from 'stripe';
 import { StripeConnectAdapter } from '../adapters/payments/stripe-connect.adapter';
 import { SAAS } from '../config/constants';
 import { paymentsEnabled } from '../config/staging';
+import { stripeLiveMode } from '../config/payment-security';
 export function connectGateway(app: Runtime) {
   const env = app.env;
   const settings =
@@ -35,11 +36,13 @@ export function connectedWebhook(app: Runtime) {
         })
       : null;
   return new ConnectedAccountWebhookUseCase(
-    new StripeConnectWebhookAdapter(app.db, stripe, secret),
+    new StripeConnectWebhookAdapter(app.db, stripe, secret, stripeLiveMode(app.env)),
     new HandlePaymentWebhookUseCase({
       paymentRepo: new DrizzlePaymentRepository(app.db),
       paymentGateway:
-        stripe && secret ? new StripePaymentAdapter(stripe, secret) : unavailablePayment,
+        stripe && secret
+          ? new StripePaymentAdapter(stripe, secret, stripeLiveMode(app.env))
+          : unavailablePayment,
     }),
   );
 }

@@ -7,9 +7,10 @@ it('rejects the database owner used for migrations as an application login', asy
   expect(found.safe).toBe(false);
   expect(found.ownsApplicationTables).toBe(true);
 });
-it.each([false, true])(
-  'detects a limited role with privileged membership=%s',
-  async (privileged) => {
+it.each(['none', 'createrole', 'global-reader'] as const)(
+  'detects privileged membership: %s',
+  async (kind) => {
+    const privileged = kind !== 'none';
     const client = await pool.connect(),
       suffix = crypto.randomUUID().replaceAll('-', ''),
       child = `role_probe_${suffix}`,
@@ -19,10 +20,11 @@ it.each([false, true])(
       await client.query(
         `CREATE ROLE "${child}" NOLOGIN NOSUPERUSER NOCREATEROLE NOCREATEDB NOBYPASSRLS`,
       );
-      if (privileged) {
+      if (kind === 'createrole') {
         await client.query(`CREATE ROLE "${parent}" NOLOGIN CREATEROLE`);
         await client.query(`GRANT "${parent}" TO "${child}"`);
       }
+      if (kind === 'global-reader') await client.query(`GRANT pg_read_all_data TO "${child}"`);
       await client.query(`SET LOCAL ROLE "${child}"`);
       const status = await inspectDatabaseRole(client, [schema]);
       expect(status.role).toBe(child);

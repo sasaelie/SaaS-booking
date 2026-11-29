@@ -6,6 +6,7 @@ import { StripeSubscriptionWebhook } from '../adapters/payments/saas/webhook';
 import { HandleSubscriptionWebhookUseCase } from '../core/use-cases/portal/subscription-webhook.use-case';
 import { SAAS } from '../config/constants';
 import { paymentsEnabled } from '../config/staging';
+import { stripeLiveMode } from '../config/payment-security';
 export function subscriptions(app: Runtime) {
   const env = app.env;
   const settings =
@@ -24,7 +25,12 @@ export function subscriptions(app: Runtime) {
   return {
     gateway: new StripeSubscriptionAdapter(app.pool, settings),
     webhook: new HandleSubscriptionWebhookUseCase(
-      new StripeSubscriptionWebhook(app.pool, settings, env.STRIPE_SAAS_WEBHOOK_SECRET),
+      new StripeSubscriptionWebhook(
+        app.pool,
+        settings,
+        env.STRIPE_SAAS_WEBHOOK_SECRET,
+        stripeLiveMode(env),
+      ),
     ),
   };
 }

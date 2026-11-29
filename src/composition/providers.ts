@@ -8,11 +8,16 @@ import { unavailablePayment, unavailableStorage } from './unavailable';
 import { paymentsEnabled } from '../config/staging';
 import { publicTestEnabled } from '../config/public-test';
 import { SimulationPaymentAdapter } from '../adapters/simulation/payment.adapter';
+import { stripeLiveMode } from '../config/payment-security';
 export function providers(env: Environment) {
   const gateway = publicTestEnabled(env)
     ? new SimulationPaymentAdapter(true)
     : paymentsEnabled(env) && env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET
-      ? new StripePaymentAdapter(new Stripe(env.STRIPE_SECRET_KEY), env.STRIPE_WEBHOOK_SECRET)
+      ? new StripePaymentAdapter(
+          new Stripe(env.STRIPE_SECRET_KEY),
+          env.STRIPE_WEBHOOK_SECRET,
+          stripeLiveMode(env),
+        )
       : unavailablePayment;
   const storage =
     env.STORAGE_BUCKET &&

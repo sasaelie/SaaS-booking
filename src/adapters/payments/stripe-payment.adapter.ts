@@ -18,6 +18,7 @@ import {
 import { reconcileStripePayment } from './stripe-reconciliation';
 import { reconcileStripePayout } from './stripe-payout';
 import { refundStripePayment } from './stripe-refund';
+import { verifyStripeEvent } from './stripe-webhook';
 function accountOptions(account: string | null): Stripe.RequestOptions {
   return account ? { stripeAccount: account } : {};
 }
@@ -60,6 +61,7 @@ export class StripePaymentAdapter implements PaymentGatewayPort {
   constructor(
     private readonly stripe: Stripe,
     private readonly webhookSecret: string,
+    private readonly liveMode: boolean,
     private readonly nowProvider = () => new Date(),
   ) {}
   async initiatePayment(input: InitiatePaymentInput): Promise<Result<InitiatePaymentOutput>> {
@@ -92,11 +94,14 @@ export class StripePaymentAdapter implements PaymentGatewayPort {
     body: string,
     signature: string,
   ): Promise<Result<ParsedWebhookPaymentEvent | null>> {
-    try {
-      return parseEvent(this.stripe.webhooks.constructEvent(body, signature, this.webhookSecret));
-    } catch {
-      return failure(ERROR_CODES.UNAUTHORIZED, 'Stripe', 'verifyWebhookAndParse');
-    }
+    const event = verifyStripeEvent(
+      this.stripe,
+      body,
+      signature,
+      this.webhookSecret,
+      this.liveMode,
+    );
+    return event.ok ? parseEvent(event.value) : event;
   }
   refundPayment(input: RefundPaymentInput) {
     return refundStripePayment(this.stripe, input);

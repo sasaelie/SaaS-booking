@@ -13,6 +13,7 @@ import { billingLock } from './lock';
 import { subscriptionValues } from './sync';
 import { syncValues } from './sync-values';
 import { acceptedPrices, type BillingSettings } from './context';
+import { verifyStripeEvent } from '../stripe-webhook';
 async function applyEvent(db: DrizzlePgDb, event: BillingEvent, settings: BillingSettings) {
   const existing = await rows(
     db,
@@ -35,17 +36,21 @@ export class StripeSubscriptionWebhook implements SubscriptionWebhookPort {
     private readonly pool: Pool,
     private readonly settings: BillingSettings | null,
     private readonly secret: string | undefined,
+    private readonly liveMode: boolean,
   ) {}
   async handle(body: string, signature: string): Promise<Result<void>> {
     const settings = this.settings;
     if (!settings || !this.secret)
       return failure(ERROR_CODES.CONFIGURATION_ERROR, 'SubscriptionWebhook', 'configuration');
-    let event;
-    try {
-      event = settings.stripe.webhooks.constructEvent(body, signature, this.secret);
-    } catch {
-      return failure(ERROR_CODES.UNAUTHORIZED, 'SubscriptionWebhook', 'signature');
-    }
+    const verified = verifyStripeEvent(
+      settings.stripe,
+      body,
+      signature,
+      this.secret,
+      this.liveMode,
+    );
+    if (!verified.ok) return verified;
+    const event = verified.value;
     if (event.type === 'invoice.paid') {
       const invoice = event.data.object;
       return billingLock(this.pool, invoice.id, (db) =>

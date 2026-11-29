@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import Stripe from 'stripe';
 import { StripePaymentAdapter } from '../../src/adapters/payments/stripe-payment.adapter';
 const stripe = new Stripe('sk_test_audit_synthetic');
-const adapter = new StripePaymentAdapter(stripe, 'whsec_audit_synthetic');
+const adapter = new StripePaymentAdapter(stripe, 'whsec_audit_synthetic', false);
 const input = {
   paymentReference: 'pi_audit',
   amountCents: 3000,
@@ -13,14 +13,12 @@ const input = {
 };
 afterEach(() => vi.restoreAllMocks());
 it('blocks a new refund when a previous unknown attempt is older than the provider idempotency window', async () => {
-  const create = vi
-    .spyOn(stripe.refunds, 'create')
-    .mockResolvedValue({
-      id: 're_audit',
-      status: 'succeeded',
-      amount: 3000,
-      payment_intent: 'pi_audit',
-    } as Stripe.Response<Stripe.Refund>);
+  const create = vi.spyOn(stripe.refunds, 'create').mockResolvedValue({
+    id: 're_audit',
+    status: 'succeeded',
+    amount: 3000,
+    payment_intent: 'pi_audit',
+  } as Stripe.Response<Stripe.Refund>);
   const stale = { ...input, firstAttemptAt: new Date(Date.now() - 25 * 3600000).toISOString() };
   expect((await adapter.refundPayment(stale)).ok).toBe(false);
   expect(create).not.toHaveBeenCalled();

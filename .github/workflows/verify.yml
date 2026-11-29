@@ -41,6 +41,9 @@ jobs:
       - run: npm run db:migrate
       - run: npm run verify
       - run: npm run test:integration
+      - name: Prepare restricted application database login
+        run: npm run db:provision-backend
+      - run: npm run check:database-role
       - run: npm run build
       - run: npm run check:runtime-traces
       - run: npx playwright install --with-deps chromium firefox webkit

@@ -13,5 +13,5 @@ export const STAGING = {
 } as const;
 
 export function paymentsEnabled(environment: { readonly PAYMENTS_ENABLED?: string }): boolean {
-  return environment.PAYMENTS_ENABLED !== STAGING.DISABLED;
+  return environment.PAYMENTS_ENABLED === 'true';
 }

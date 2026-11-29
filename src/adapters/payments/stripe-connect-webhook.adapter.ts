@@ -7,21 +7,20 @@ import { atomic } from '../db/transaction';
 import { ERROR_CODES } from '../../config/constants';
 import { failure } from '../../lib/errors';
 import { ok, type Result } from '../../lib/result';
+import { verifyStripeEvent } from './stripe-webhook';
 export class StripeConnectWebhookAdapter implements ConnectAccountWebhookPort {
   constructor(
     private readonly db: DrizzlePgDb,
     private readonly stripe: Stripe | null,
     private readonly secret: string | undefined,
+    private readonly liveMode: boolean,
   ) {}
   async handle(body: string, signature: string): Promise<Result<void>> {
     if (!this.stripe || !this.secret)
       return failure(ERROR_CODES.CONFIGURATION_ERROR, 'ConnectWebhook', 'configuration');
-    let event;
-    try {
-      event = this.stripe.webhooks.constructEvent(body, signature, this.secret);
-    } catch {
-      return failure(ERROR_CODES.UNAUTHORIZED, 'ConnectWebhook', 'signature');
-    }
+    const verified = verifyStripeEvent(this.stripe, body, signature, this.secret, this.liveMode);
+    if (!verified.ok) return verified;
+    const event = verified.value;
     if (event.type !== 'account.updated' && event.type !== 'account.application.deauthorized')
       return ok(undefined);
     const id = event.account;

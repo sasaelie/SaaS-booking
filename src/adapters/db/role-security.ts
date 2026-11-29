@@ -16,7 +16,8 @@ export async function inspectDatabaseRole(pool: Pick<Pool, 'query'>, schemas: re
       r.rolcreaterole AS "createRoles",r.rolcreatedb AS "createDatabases",
       EXISTS(SELECT 1 FROM pg_catalog.pg_roles p WHERE p.oid<>r.oid
         AND pg_catalog.pg_has_role(current_user,p.oid,'MEMBER')
-        AND (p.rolsuper OR p.rolbypassrls OR p.rolcreaterole OR p.rolcreatedb)) AS "privilegedMembership",
+        AND (p.rolsuper OR p.rolbypassrls OR p.rolcreaterole OR p.rolcreatedb
+          OR p.rolname ~ '^pg_')) AS "privilegedMembership",
       EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
         WHERE n.nspname=ANY($1::text[]) AND c.relkind IN ('r','p')
         AND pg_catalog.pg_has_role(current_user,c.relowner,'MEMBER')) AS "ownsApplicationTables",
