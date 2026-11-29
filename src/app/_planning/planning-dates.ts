@@ -30,10 +30,12 @@ export function weekLabel(day: string): string {
     month: 'long',
     year: 'numeric',
   });
-  return format.formatRange(
-    new Date(`${weekStart(day)}${CALENDAR_UI.DAY_SUFFIX}`),
-    new Date(`${shiftDay(weekStart(day), PLANNING.DAYS - 1)}${CALENDAR_UI.DAY_SUFFIX}`),
-  );
+  return format
+    .formatRange(
+      new Date(`${weekStart(day)}${CALENDAR_UI.DAY_SUFFIX}`),
+      new Date(`${shiftDay(weekStart(day), PLANNING.DAYS - 1)}${CALENDAR_UI.DAY_SUFFIX}`),
+    )
+    .replace(/\s/gu, ' ');
 }
 export function localMinute(iso: string, timezone: string): number {
   const parts = new Intl.DateTimeFormat(CALENDAR_UI.DAY_KEY_LOCALE, {
