@@ -15,10 +15,11 @@ async function webhookFixture() {
     .update(organizationAccess)
     .set({ stripeCustomerId: 'cus_local' })
     .where(eq(organizationAccess.organizationId, owner.organizationId));
-  const handler = new StripeSubscriptionWebhook(pool, mock.settings, secret);
+  const handler = new StripeSubscriptionWebhook(pool, mock.settings, secret, false);
   function event(id: string, subscriptionId = 'sub_current') {
     const body = JSON.stringify({
       id,
+      livemode: false,
       type: 'customer.subscription.updated',
       data: { object: { id: subscriptionId, metadata: { organization_id: owner.organizationId } } },
     });

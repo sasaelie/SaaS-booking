@@ -10,6 +10,7 @@ import { recordFinancialRefund } from '../db/financial-ledger';
 import { ok, type Result } from '../../lib/result';
 import { failure } from '../../lib/errors';
 import { ERROR_CODES, JOB_TYPES } from '../../config/constants';
+import { verifyStripeEvent } from './stripe-webhook';
 const ChargeSchema = z.object({
   id: z.string(),
   payment_intent: z.string(),
@@ -33,14 +34,12 @@ export class StripeFinancialWebhook {
     private readonly db: DrizzlePgDb,
     private readonly stripe: Stripe,
     private readonly secret: string,
+    private readonly liveMode: boolean,
   ) {}
   async handle(body: string, signature: string): Promise<Result<void>> {
-    let event;
-    try {
-      event = this.stripe.webhooks.constructEvent(body, signature, this.secret);
-    } catch {
-      return failure(ERROR_CODES.UNAUTHORIZED, 'FinancialWebhook', 'signature');
-    }
+    const verified = verifyStripeEvent(this.stripe, body, signature, this.secret, this.liveMode);
+    if (!verified.ok) return verified;
+    const event = verified.value;
     if (event.type === 'payout.paid' && event.account)
       return this.payout(event.account, event.data.object.id);
     if (event.type === 'charge.updated' || event.type === 'charge.refunded')

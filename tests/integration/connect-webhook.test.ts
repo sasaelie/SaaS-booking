@@ -23,10 +23,11 @@ it('updates connected payment readiness from canonical account state and disable
     maxNetworkRetries: 0,
   });
   const secret = 'whsec_connect_local';
-  const handler = new StripeConnectWebhookAdapter(db, stripe, secret);
+  const handler = new StripeConnectWebhookAdapter(db, stripe, secret, false);
   function event(type: string) {
     const body = JSON.stringify({
       id: crypto.randomUUID(),
+      livemode: false,
       account: 'acct_local',
       type,
       data: { object: { id: 'acct_local', charges_enabled: false } },

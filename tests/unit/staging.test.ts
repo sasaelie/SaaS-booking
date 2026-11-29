@@ -36,7 +36,7 @@ it('allows staging only with payments explicitly disabled', () => {
   });
   expect(parsed.success).toBe(true);
   if (parsed.success) expect(paymentsEnabled(parsed.data)).toBe(false);
-  expect(paymentsEnabled({})).toBe(true);
+  expect(paymentsEnabled({})).toBe(false);
 });
 
 it('does not initialize Stripe or refund money even if credentials are accidentally present', async () => {

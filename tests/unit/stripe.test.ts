@@ -5,12 +5,13 @@ import { ERROR_CODES } from '../../src/config/constants';
 const secret = 'whsec_unit_test';
 const stripe = new Stripe('sk_test_fixture');
 const now = new Date('2026-11-09T10:00:00Z');
-const adapter = new StripePaymentAdapter(stripe, secret, () => now);
+const adapter = new StripePaymentAdapter(stripe, secret, false, () => now);
 const bookingId = '22222222-2222-4222-8222-222222222222';
 const organizationId = '11111111-1111-4111-8111-111111111111';
 function signed(payment_status = 'paid', currency = 'eur', mode = 'payment') {
   const payload = JSON.stringify({
     id: 'evt_test',
+    livemode: false,
     type: 'checkout.session.completed',
     data: {
       object: {

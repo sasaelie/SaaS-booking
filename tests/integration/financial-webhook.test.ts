@@ -13,14 +13,14 @@ import {
 import { required } from '../../src/adapters/db/transaction';
 const stripe = new Stripe('sk_test_local');
 const secret = 'whsec_financial_local';
-function signed(data: unknown) {
-  const body = JSON.stringify(data);
+function signed(data: Record<string, unknown>) {
+  const body = JSON.stringify({ ...data, livemode: false });
   return { body, signature: stripe.webhooks.generateTestHeaderString({ payload: body, secret }) };
 }
 it('authenticates financial events and deduplicates reconciliation and refund entries', async () => {
   const owner = await financialFixture();
   const booking = await pay(owner);
-  const handler = new StripeFinancialWebhook(db, stripe, secret);
+  const handler = new StripeFinancialWebhook(db, stripe, secret, false);
   const event = signed({
     id: 'evt_refund',
     type: 'charge.refunded',
@@ -67,7 +67,12 @@ it('rejects a signed event originating from the wrong connected account', async 
     },
   });
   expect(
-    (await new StripeFinancialWebhook(db, stripe, secret).handle(event.body, event.signature)).ok,
+    (
+      await new StripeFinancialWebhook(db, stripe, secret, false).handle(
+        event.body,
+        event.signature,
+      )
+    ).ok,
   ).toBe(false);
 });
 
@@ -81,7 +86,7 @@ it('uses canonical dispute status when signed lifecycle events arrive out of ord
     status: 'lost',
   } as Stripe.Response<Stripe.Dispute>);
   try {
-    const handler = new StripeFinancialWebhook(db, stripe, secret);
+    const handler = new StripeFinancialWebhook(db, stripe, secret, false);
     const stale = signed({
       id: 'evt_stale',
       type: 'charge.dispute.created',

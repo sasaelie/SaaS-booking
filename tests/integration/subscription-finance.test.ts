@@ -16,9 +16,14 @@ async function context() {
     .update(organizationAccess)
     .set({ stripeCustomerId: 'cus_local' })
     .where(eq(organizationAccess.organizationId, owner.organizationId));
-  const handler = new StripeSubscriptionWebhook(pool, mock.settings, secret);
+  const handler = new StripeSubscriptionWebhook(pool, mock.settings, secret, false);
   async function send(type: string, object: unknown) {
-    const body = JSON.stringify({ id: crypto.randomUUID(), type, data: { object } });
+    const body = JSON.stringify({
+      id: crypto.randomUUID(),
+      livemode: false,
+      type,
+      data: { object },
+    });
     return handler.handle(
       body,
       mock.stripe.webhooks.generateTestHeaderString({ payload: body, secret }),

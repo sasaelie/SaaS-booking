@@ -6,6 +6,7 @@ import { DatabaseSchema, supportsSessionLocks } from './database';
 import { STAGING } from './staging';
 import { validatePublicTestEnvironment } from './public-test-env';
 import { publicBookingOrigin } from './booking-publication';
+import { StripeSecretKeySchema, validateProductionConfiguration } from './payment-security';
 const optionalSecret = z.string().min(INPUT_LIMITS.SECRET_MIN).optional();
 export const EnvironmentSchema = z
   .object({
@@ -27,7 +28,7 @@ export const EnvironmentSchema = z
     DATABASE_SSL_CA: z.string().includes('-----BEGIN CERTIFICATE-----').optional(),
     NEXT_PUBLIC_APP_URL: z.url(),
     SELF_CANCEL_HMAC_SECRET: z.string().min(INPUT_LIMITS.SECRET_MIN),
-    STRIPE_SECRET_KEY: z.string().startsWith('sk_').optional(),
+    STRIPE_SECRET_KEY: StripeSecretKeySchema.optional(),
     STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.email().optional(),
@@ -50,6 +51,7 @@ export const EnvironmentSchema = z
     STORAGE_SECRET_ACCESS_KEY: z.string().optional(),
   })
   .superRefine(validatePublicTestEnvironment)
+  .superRefine(validateProductionConfiguration)
   .superRefine((environment, context) => {
     if (
       Boolean(environment.PUBLIC_BOOKING_URL) !==
