@@ -1,6 +1,6 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { browserDatabase, browserSpace } from './portal-fixtures';
-import { saveEmbeddedTicket } from './embed-fixtures';
+import { assertEmbedFits, saveEmbeddedTicket } from './embed-fixtures';
 import { EMBED } from '../../src/config/constants';
 declare global {
   interface Window {
@@ -58,7 +58,10 @@ export async function finishCookieFreeBooking(
   await expect(
     frame.getByRole('status').filter({ hasText: 'Votre réservation a été annulée.' }),
   ).toBeVisible();
-  await frame.getByRole('button', { name: EMBED.RETURN_TICKET, exact: true }).click();
+  await assertEmbedFits(page);
+  const returnButton = frame.getByRole('button', { name: EMBED.RETURN_TICKET, exact: true });
+  await returnButton.scrollIntoViewIfNeeded();
+  await returnButton.click();
   await expect(frame.getByRole('heading', { level: 1 })).toHaveText(
     'Votre réservation a été annulée.',
   );
