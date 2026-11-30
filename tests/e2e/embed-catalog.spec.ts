@@ -127,11 +127,12 @@ test('gives the organizer a single install code for all courses while preserving
 });
 
 async function chooseCourse(frame: FrameLocator) {
-  await frame
+  const link = frame
     .locator('article')
     .filter({ hasText: 'Initiation à la céramique' })
-    .getByRole('link', { name: SHARE_UI.CATALOG_OPEN, exact: true })
-    .click();
+    .getByRole('link', { name: SHARE_UI.CATALOG_OPEN, exact: true });
+  await link.scrollIntoViewIfNeeded();
+  await link.click();
 }
 
 async function assertEmbeddedBooking(space: Awaited<ReturnType<typeof browserSpace>>) {

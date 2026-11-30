@@ -1,7 +1,10 @@
 import { portal } from '../../../../composition/portal';
 import { HTTP_STATUS } from '../../../../config/constants';
 import { ACCOUNTING } from '../../../../config/accounting';
+import { portalArtifactError } from '../../../../composition/portal-artifact';
 export async function GET(request: Request) {
+  const denied = await portalArtifactError(request.headers);
+  if (denied) return denied;
   const app = portal(request.headers);
   if (!app.ok) return new Response(null, { status: HTTP_STATUS.UNAVAILABLE });
   const query = new URL(request.url).searchParams;
