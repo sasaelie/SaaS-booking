@@ -1,5 +1,19 @@
 # Vérification Stripe avant ouverture
 
+## Rectification du périmètre — 1er décembre 2026
+
+Le propriétaire précise que Tsu appartient à son site de vêtements et ne doit
+pas être utilisé pour MTVC. Les opérations fournisseur ci-dessous ont donc été
+effectuées dans le mauvais environnement. Elles sont conservées comme historique
+de cette erreur, exclues de la validation des paiements et de la TVA de MTVC.
+Leur présence ne prouve aucun raccordement de Stripe à l'application.
+
+Aucune nouvelle opération ne doit être effectuée dans Tsu pour ce projet, même
+en TEST. Le compte Stripe destiné à MTVC doit d'abord être identifié et confirmé
+par le propriétaire ; une connexion disponible ne suffit pas à définir le périmètre.
+Le contrôle Vercel après cette clarification ne recense aucune variable `STRIPE_*`
+dans `saas-booking`. Aucun identifiant de Tsu n'est inscrit dans le code applicatif.
+
 Le 1er décembre 2026, les opérations ci-dessous ont été exécutées dans le compte
 Stripe « environnement de test Tsu », `acct_1Udhj7AhCx4Oonhf`, avec `livemode=false`.
 Le montant de chaque paiement technique est 30 EUR. Aucun compte de production
@@ -27,15 +41,13 @@ Références de preuve, sans lien personnel ni secret :
 - Remboursement différé : `re_3UhufVAhCx4Oonhf1B55G6ZI`.
 - Remboursement refusé après succès : `re_3UhueIAhCx4Oonhf0wgJdy2S`.
 
-Le compte Tsu ne comporte encore aucun compte organisateur connecté et aucun
-endpoint webhook. Au dernier contrôle, le projet Vercel `saas-booking` ne contient
-pas encore `STRIPE_SECRET_KEY`. Les paiements ci-dessus vérifient le prestataire
-par ses vraies API de test et son Checkout dans le navigateur. Ils ne constituent
-pas une réservation initiée depuis l’application, ni la preuve d’une livraison
-de webhook à Vercel. Ce parcours complet reste à exécuter après le raccordement.
+L'absence de comptes organisateurs et de webhooks constatée dans Tsu ne permet
+aucune conclusion sur la configuration Stripe de MTVC. Le parcours complet reste
+à exécuter dans le bon compte, après son identification et son raccordement.
 
-Le propriétaire a reçu les instructions pour enregistrer une clé limitée du
-compte Tsu dans `STRIPE_SECRET_KEY`, portée Preview, type Secret/Sensitive.
+Les instructions précédentes demandant une clé de Tsu sont retirées. Une future
+clé limitée devra provenir exclusivement du compte confirmé pour MTVC et être
+enregistrée dans `STRIPE_SECRET_KEY`, portée Preview, type Secret/Sensitive.
 La clé ne doit pas être transmise dans la conversation ni commise dans Git.
 
 ## Correction du remboursement refusé
@@ -71,16 +83,16 @@ adaptateurs existants sans changer de moteur :
 - les écrans existants et le bandeau indiquent le mode Stripe TEST.
 
 Ce réglage n’est pas activé dans Vercel par cette vérification. La validation
-privée devra d’abord confirmer que la clé appartient bien au compte Tsu, préparer
+privée devra d'abord confirmer que la clé appartient au compte destiné à MTVC, préparer
 un webhook Stripe effectivement joignable, puis créer une réservation isolée
 depuis l’interface et en vérifier le billet, l’e-mail et le remboursement.
 
 ## Stripe Tax
 
-Le propriétaire souhaite Stripe Tax. Ses paramètres dans Tsu sont actifs, mais
-aucune inscription de collecte n’est présente. Un calcul réel en bac à sable pour
-une adresse client belge a retourné `taxability_reason=not_collecting`, référence
-`taxcalc_1UhugkAhCx4OonhfrCtFmwsv`. La TVA n’est donc pas validée pour le lancement.
+Le propriétaire souhaite Stripe Tax. Les relevés précédents concernent Tsu et
+ne décrivent pas la TVA de MTVC. Le calcul historique `taxcalc_1UhugkAhCx4OonhfrCtFmwsv`
+a retourné `taxability_reason=not_collecting` dans cet environnement hors périmètre.
+Les paramètres Stripe Tax de MTVC n'ont pas encore été vérifiés.
 
 Le calcul et les Checkouts techniques utilisent un prix incluant les taxes : le
 total reste 30 EUR. Le code fiscal par défaut de ce compte de test est celui de

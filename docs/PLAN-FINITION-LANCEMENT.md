@@ -33,6 +33,11 @@ La présente demande sert à conserver ce plan ; elle ne lance pas ces opératio
 
 ## 2. Paiements réels
 
+- Périmètre confirmé le 1er décembre 2026 : Tsu et ses environnements Stripe
+  concernent le site de vêtements du propriétaire, pas MTVC. Ne pas les utiliser
+  pour cette application, même en TEST. Avant tout appel fournisseur, confirmer
+  l'identifiant du compte destiné à MTVC ; ne pas choisir une connexion disponible
+  par défaut. Les essais historiques dans Tsu sont exclus de la validation MTVC.
 - Raccorder les comptes et paramètres du prestataire retenu pour la production.
 - Sélectionner le prestataire réel par la configuration serveur ; conserver le
   simulateur uniquement dans les environnements de test.
