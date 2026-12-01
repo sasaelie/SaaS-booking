@@ -11,6 +11,8 @@ import { ok, type Result } from '../../lib/result';
 import { failure } from '../../lib/errors';
 import { ERROR_CODES, JOB_TYPES } from '../../config/constants';
 import { verifyStripeEvent } from './stripe-webhook';
+import { receiveRefundFailure } from './stripe-refund-events';
+import { REFUND_EVENTS } from '../../config/refunds';
 const ChargeSchema = z.object({
   id: z.string(),
   payment_intent: z.string(),
@@ -40,6 +42,8 @@ export class StripeFinancialWebhook {
     const verified = verifyStripeEvent(this.stripe, body, signature, this.secret, this.liveMode);
     if (!verified.ok) return verified;
     const event = verified.value;
+    if (REFUND_EVENTS.TYPES.some((type) => type === event.type))
+      return receiveRefundFailure(this.db, this.stripe, event);
     if (event.type === 'payout.paid' && event.account)
       return this.payout(event.account, event.data.object.id);
     if (event.type === 'charge.updated' || event.type === 'charge.refunded')

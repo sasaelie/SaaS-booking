@@ -1,9 +1,11 @@
 import { and, sql } from 'drizzle-orm';
 import type { PlatformReportInput } from '../../../core/validation/platform-reporting';
 import { platformSearch } from './platform-filters';
+import { REFUND_EVENTS } from '../../../config/refunds';
 export const platformLedger = sql`
   SELECT e.id::text AS id,e.organization_id,
-    CASE WHEN e.source_key LIKE 'commission-refund:%' THEN 'COMMISSION_REFUND'
+    CASE WHEN e.source_key LIKE ${`${REFUND_EVENTS.REVERSAL_PREFIX}%`} THEN ${REFUND_EVENTS.REVERSAL_KIND}
+      WHEN e.source_key LIKE 'commission-refund:%' THEN 'COMMISSION_REFUND'
       WHEN e.source_key LIKE 'stripe-fee:%' THEN 'PROCESSING_FEE' ELSE e.kind END AS kind,
     CASE WHEN e.kind='SUBSCRIPTION' OR e.source_key LIKE 'commission-refund:%'
       OR (e.source_key LIKE 'stripe-fee:%' AND b.commercial_plan='LIBERTE') THEN 'PLATFORM'

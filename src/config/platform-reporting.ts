@@ -80,6 +80,7 @@ export const PLATFORM_REPORTING = {
     SUBSCRIPTION: 'Abonnement',
     PAYMENT: 'Paiement participant',
     REFUND: 'Remboursement participant',
+    REFUND_REVERSAL: 'Annulation de remboursement',
     COMMISSION: 'Commission plateforme',
     COMMISSION_REFUND: 'Remboursement de commission',
     PROCESSING_FEE: 'Frais de paiement',

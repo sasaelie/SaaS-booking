@@ -8,11 +8,13 @@ import { validatePublicTestEnvironment } from './public-test-env';
 import { publicBookingOrigin } from './booking-publication';
 import { StripeSecretKeySchema, validateProductionConfiguration } from './payment-security';
 import { validateMailConfiguration } from './mail-environment';
+import { validateStripeTestConfiguration } from './stripe-test-environment';
 const optionalSecret = z.string().min(INPUT_LIMITS.SECRET_MIN).optional();
 export const EnvironmentSchema = z
   .object({
     APP_ENVIRONMENT: z.enum(['production', 'staging']).optional(),
     PAYMENTS_ENABLED: z.enum(['true', 'false']).optional(),
+    STRIPE_TEST_ENABLED: z.enum(['true', 'false']).optional(),
     OPERATIONAL_PURGE_ENABLED: z.enum(['true', 'false']).optional(),
     PUBLIC_TEST_MODE: z.enum(['true', 'false']).optional(),
     PUBLIC_TEST_ORGANIZATION_ID: z.uuid().optional(),
@@ -57,6 +59,7 @@ export const EnvironmentSchema = z
   })
   .superRefine(validatePublicTestEnvironment)
   .superRefine(validateProductionConfiguration)
+  .superRefine(validateStripeTestConfiguration)
   .superRefine(validateMailConfiguration)
   .superRefine((environment, context) => {
     if (

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql, type SQL } from 'drizzle-orm';
 import { outboxJobs, organizations } from '../schema';
 import { requireOperator } from './authorization';
 import { platformSearch } from './platform-filters';
@@ -17,6 +17,7 @@ const fields = {
   availableAt: outboxJobs.availableAt,
   createdAt: outboxJobs.createdAt,
 };
+const retry = sql<boolean>`(${outboxJobs.attempts}>0 OR ${outboxJobs.lastError} IS NOT NULL)`;
 export async function platformOperations(
   tx: Transaction,
   actor: PortalActor,
@@ -30,9 +31,9 @@ export async function platformOperations(
   );
   const status =
     filter.status === 'RETRY'
-      ? gt(outboxJobs.attempts, 0)
+      ? retry
       : filter.status === 'PENDING'
-        ? eq(outboxJobs.attempts, 0)
+        ? and(eq(outboxJobs.attempts, 0), isNull(outboxJobs.lastError))
         : undefined;
   const where = and(base, status);
   const [counts] = await operationCounts(tx, base, status);
@@ -60,7 +61,7 @@ function operationCounts(tx: Transaction, base: SQL | undefined, status: SQL | u
   return tx
     .select({
       total: sql<number>`count(*) FILTER(WHERE ${status ?? sql`true`})::int`,
-      failedCount: sql<number>`count(*) FILTER(WHERE ${gt(outboxJobs.attempts, 0)})::int`,
+      failedCount: sql<number>`count(*) FILTER(WHERE ${retry})::int`,
       pendingCount: sql<number>`count(*)::int`,
     })
     .from(outboxJobs)
@@ -70,5 +71,5 @@ function operationCounts(tx: Transaction, base: SQL | undefined, status: SQL | u
 function order(sort?: string) {
   if (sort === 'oldest') return [asc(outboxJobs.createdAt), asc(outboxJobs.id)];
   if (sort === 'newest') return [desc(outboxJobs.createdAt), desc(outboxJobs.id)];
-  return [desc(outboxJobs.attempts), asc(outboxJobs.createdAt), asc(outboxJobs.id)];
+  return [desc(retry), desc(outboxJobs.attempts), asc(outboxJobs.createdAt), asc(outboxJobs.id)];
 }
