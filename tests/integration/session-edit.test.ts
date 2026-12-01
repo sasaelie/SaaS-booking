@@ -1,6 +1,6 @@
 import { SessionEditUseCase } from '../../src/core/use-cases/portal/session-edit.use-case';
 import { ok } from '../../src/lib/result';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { fixture, reserve, rawInput } from './fixtures';
 import { ownerOf } from './service-voucher-fixtures';
@@ -112,35 +112,54 @@ it('blocks a date change during an active Stripe payment hold', async () => {
 
 it('uses the organization timezone and rejects a nonexistent local time', async () => {
   const s = await setup();
-  await db
-    .update(organizations)
-    .set({ timezone: 'Europe/Brussels' })
-    .where(eq(organizations.id, s.context.organizationId));
-  const useCase = new SessionEditUseCase(
-    { current: async () => ok(s.actor) },
-    s.portalRepository,
-    s.repository,
-  );
-  const preview = required(await useCase.execute(s.input));
+  const dates = futureWinterDates();
+  const input = {
+    ...s.input,
+    newStart: `${dates.winter}-12-15T14:00`,
+    newEnd: `${dates.winter}-12-15T16:00`,
+  };
+  const useCase = await brusselsUseCase(s);
+  const preview = required(await useCase.execute(input));
   if (preview.status !== 'CONFIRMATION_REQUIRED') throw Error('Expected preview');
   required(
     await useCase.execute({
-      ...s.input,
+      ...input,
       confirmCancelExistingBookings: true,
       confirmationHash: preview.confirmationHash,
     }),
   );
   const [row] = await db.select().from(sessions).where(eq(sessions.id, s.session.id));
-  expect(row?.startsAt.toISOString()).toBe('2026-12-01T13:00:00.000Z');
+  expect(row?.startsAt.toISOString()).toBe(`${dates.winter}-12-15T13:00:00.000Z`);
+  const update = vi.spyOn(s.repository, 'update');
   expect(
     (
       await useCase.execute({
-        ...s.input,
+        ...input,
         startsAt: row?.startsAt.toISOString(),
         endsAt: row?.endsAt.toISOString(),
-        newStart: '2027-03-28T02:30',
-        newEnd: '2027-03-28T04:00',
+        newStart: `${dates.gap}T02:30`,
+        newEnd: `${dates.gap}T04:00`,
       })
     ).ok,
   ).toBe(false);
+  expect(update).not.toHaveBeenCalled();
 });
+function futureWinterDates() {
+  const now = new Date();
+  const winter =
+    now.getUTCFullYear() + (now.getTime() >= Date.UTC(now.getUTCFullYear(), 11, 15, 13) ? 1 : 0);
+  const marchEnd = new Date(Date.UTC(winter + 1, 2, 31));
+  const gap = `${winter + 1}-03-${String(31 - marchEnd.getUTCDay()).padStart(2, '0')}`;
+  return { winter, gap };
+}
+async function brusselsUseCase(s: Awaited<ReturnType<typeof setup>>) {
+  await db
+    .update(organizations)
+    .set({ timezone: 'Europe/Brussels' })
+    .where(eq(organizations.id, s.context.organizationId));
+  return new SessionEditUseCase(
+    { current: async () => ok(s.actor) },
+    s.portalRepository,
+    s.repository,
+  );
+}

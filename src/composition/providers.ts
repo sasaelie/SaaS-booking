@@ -9,6 +9,7 @@ import { paymentsEnabled } from '../config/staging';
 import { publicTestEnabled } from '../config/public-test';
 import { SimulationPaymentAdapter } from '../adapters/simulation/payment.adapter';
 import { stripeLiveMode } from '../config/payment-security';
+import { ResendTransactionalMailAdapter } from '../adapters/mail/resend-mail.adapter';
 export function providers(env: Environment) {
   const gateway = publicTestEnabled(env)
     ? new SimulationPaymentAdapter(true)
@@ -19,24 +20,31 @@ export function providers(env: Environment) {
           stripeLiveMode(env),
         )
       : unavailablePayment;
-  const storage =
-    env.STORAGE_BUCKET &&
+  const resend =
+    !publicTestEnabled(env) && env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
+  const mail = new ResendTransactionalMailAdapter(resend, env.MAIL_FROM, {
+    mode: env.MAIL_DELIVERY_MODE ?? 'disabled',
+    production: env.APP_ENVIRONMENT === 'production',
+    ...(env.MAIL_TEST_RECIPIENT ? { testRecipient: env.MAIL_TEST_RECIPIENT } : {}),
+  });
+  return { gateway, storage: storageProvider(env), mail };
+}
+function storageProvider(env: Environment) {
+  return env.STORAGE_BUCKET &&
     env.STORAGE_ACCESS_KEY_ID &&
     env.STORAGE_SECRET_ACCESS_KEY &&
     env.STORAGE_REGION
-      ? new S3ProofStorageAdapter(
-          new S3Client({
-            endpoint: env.STORAGE_ENDPOINT,
-            forcePathStyle: Boolean(env.STORAGE_ENDPOINT),
-            region: env.STORAGE_REGION,
-            credentials: {
-              accessKeyId: env.STORAGE_ACCESS_KEY_ID,
-              secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
-            },
-          }),
-          env.STORAGE_BUCKET,
-        )
-      : unavailableStorage;
-  const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
-  return { gateway, storage, resend };
+    ? new S3ProofStorageAdapter(
+        new S3Client({
+          endpoint: env.STORAGE_ENDPOINT,
+          forcePathStyle: Boolean(env.STORAGE_ENDPOINT),
+          region: env.STORAGE_REGION,
+          credentials: {
+            accessKeyId: env.STORAGE_ACCESS_KEY_ID,
+            secretAccessKey: env.STORAGE_SECRET_ACCESS_KEY,
+          },
+        }),
+        env.STORAGE_BUCKET,
+      )
+    : unavailableStorage;
 }

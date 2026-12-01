@@ -15,9 +15,9 @@ it('selects the existing simulator without external credentials and returns to t
     NEXT_PUBLIC_APP_URL: 'https://test.example.com',
     SELF_CANCEL_HMAC_SECRET: 'a'.repeat(32),
   });
-  const { gateway, resend } = providers(env);
+  const { gateway, mail } = providers(env);
   expect(gateway).toBeInstanceOf(SimulationPaymentAdapter);
-  expect(resend).toBeNull();
+  expect(mail.available).toBe(false);
   const result = await gateway.initiatePayment({
     bookingId: 'test-booking',
     organizationId: env.PUBLIC_TEST_ORGANIZATION_ID ?? '',

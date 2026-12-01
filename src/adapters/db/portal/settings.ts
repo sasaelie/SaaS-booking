@@ -7,12 +7,20 @@ import { requireMembership } from './authorization';
 import type { PortalActor } from '../../../core/ports/portal-models';
 import type { OrganizationSettingsInput } from '../../../core/ports/portal-inputs';
 import { ok } from '../../../lib/result';
+import { failure } from '../../../lib/errors';
+import { ERROR_CODES } from '../../../config/constants';
+import { verifiedOrganizationEmail } from '../verified-organization-email';
 export async function updateSettings(
   tx: Transaction,
   actor: PortalActor,
   input: OrganizationSettingsInput,
 ) {
   await requireMembership(tx, actor, input.organizationId, true);
+  if (
+    input.socialLinks?.replyTo &&
+    !(await verifiedOrganizationEmail(tx, input.organizationId, input.socialLinks.replyTo))
+  )
+    return failure(ERROR_CODES.VALIDATION_FAILED, 'Settings', 'reply-email');
   await tx
     .update(organizations)
     .set({

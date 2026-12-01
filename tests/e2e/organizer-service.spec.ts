@@ -8,6 +8,25 @@ import {
 } from './portal-fixtures';
 import { bankSpace } from './bank-fixtures';
 test.afterAll(closeBrowserDatabase);
+test('keeps reply email optional and saves a verified organizer address inside the existing contact settings', async ({
+  page,
+}, info) => {
+  const space = await browserSpace();
+  await login(page, space);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/app/${space.organizationId}/reglages`);
+  await page.getByText('Réseaux et contact', { exact: true }).click();
+  const email = page.getByLabel('Adresse de réponse aux e-mails', { exact: true });
+  await expect(email).toHaveValue('');
+  await email.fill(space.actor.email);
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('enregistr');
+  await page.reload();
+  await page.getByText('Réseaux et contact', { exact: true }).click();
+  await expect(email).toHaveValue(space.actor.email);
+  await noHorizontalOverflow(page);
+  await page.screenshot({ path: info.outputPath('reply-email-mobile.png'), fullPage: true });
+});
 async function editDetails(page: Page, space: Awaited<ReturnType<typeof browserSpace>>) {
   await page.goto(`/app/${space.organizationId}/activites/${space.activityId}`);
   await page.getByText('Modifier les informations', { exact: true }).click();

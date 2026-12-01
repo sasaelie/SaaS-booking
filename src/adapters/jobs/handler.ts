@@ -1,6 +1,6 @@
 import { purgeBrand } from './purge-brand';
 import { purgeProof } from './purge';
-import { Resend } from 'resend';
+import type { TransactionalMailPort } from '../../core/ports/transactional-mail.port';
 import type { JobHandlerPort, JobEffect } from '../../core/ports/jobs.port';
 import type { PaymentGatewayPort } from '../../core/ports/payment-gateway.port';
 import type { PrivateProofStoragePort } from '../../core/ports/bank.port';
@@ -16,8 +16,7 @@ interface JobHandlerDeps {
   readonly db: DrizzlePgDb;
   readonly gateway: PaymentGatewayPort;
   readonly storage: PrivateProofStoragePort;
-  readonly resend: Resend | null;
-  readonly mailFrom: string | null;
+  readonly mail: TransactionalMailPort;
   readonly appUrl: string;
   readonly secret: string;
 }
@@ -45,13 +44,8 @@ export class ProductionJobHandler implements JobHandlerPort {
         this.deps.secret,
       );
       if (!content) return ok({});
-      if (!this.deps.resend || !this.deps.mailFrom)
-        return failure(ERROR_CODES.CONFIGURATION_ERROR, 'Jobs', 'email');
-      const sent = await this.deps.resend.emails.send(
-        { ...content, from: this.deps.mailFrom },
-        { idempotencyKey: key },
-      );
-      return sent.error ? failure(ERROR_CODES.INTERNAL_ERROR, 'Jobs', 'email') : ok({});
+      const sent = await this.deps.mail.send({ ...content, idempotencyKey: key });
+      return sent.ok ? ok({ mailMessageId: sent.value.id }) : sent;
     } catch {
       return failure(ERROR_CODES.INTERNAL_ERROR, 'Jobs', 'execute');
     }

@@ -29,7 +29,7 @@ export function administratorSecurity(
         new AdministratorOtpAdapter(app.env.BETTER_AUTH_SECRET ?? ''),
         isLocalAdministratorMailTest({ ...process.env, ...app.env })
           ? new LocalAdministratorCodeMailAdapter(app.db)
-          : new AdministratorCodeMailAdapter(app.services.resend, app.env.MAIL_FROM),
+          : new AdministratorCodeMailAdapter(app.services.mail),
       ),
     ),
     new PasswordProofAdapter(auth, headers),

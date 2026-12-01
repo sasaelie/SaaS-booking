@@ -76,6 +76,7 @@ function settingsInput(form: FormData, organizationId: string) {
         Object.keys(SOCIAL_NETWORKS).map((key) => [key, text(form, `social-${key}`)]),
       ),
       phone: text(form, 'contactPhone'),
+      replyTo: text(form, 'replyTo'),
     },
   };
 }

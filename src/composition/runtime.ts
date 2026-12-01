@@ -28,8 +28,7 @@ function assemble(env: Extract<ReturnType<typeof readEnvironment>, { ok: true }>
     db,
     gateway: services.gateway,
     storage: services.storage,
-    resend: services.resend,
-    mailFrom: env.MAIL_FROM ?? null,
+    mail: services.mail,
     appUrl: env.NEXT_PUBLIC_APP_URL,
     secret: env.SELF_CANCEL_HMAC_SECRET,
   });

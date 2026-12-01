@@ -11,10 +11,13 @@ import { required } from '../db/transaction';
 import { TIME, JOB_TYPES, DEFAULTS } from '../../config/constants';
 import { bookingParticipantCode } from '../participant/booking-code';
 import { BookingJobSchema, VoucherJobSchema, ReminderJobSchema } from './job-validation';
+import { verifiedOrganizationEmail } from '../db/verified-organization-email';
 export interface MailContent {
   readonly to: string;
   readonly subject: string;
   readonly text: string;
+  readonly senderName?: string;
+  readonly replyTo?: string;
 }
 async function voucherContent(
   db: DrizzlePgDb,
@@ -44,6 +47,12 @@ async function voucherContent(
     : '';
   return {
     to: row.bookings.email,
+    senderName: row.organizations.name,
+    replyTo: await verifiedOrganizationEmail(
+      db,
+      row.organizations.id,
+      row.organizations.socialLinks.replyTo,
+    ),
     subject: 'Votre code de report',
     text: `Votre code : ${voucher.code}. Valeur : ${formatMoney(voucher.initialValueCents, voucher.currency)}. Valable jusqu’au ${voucher.expiresAt.toISOString()}. Réserver : ${appUrl}/${row.organizations.slug}/${row.bookings.activityId}#voucher=${encodeURIComponent(voucher.code)}${access}`,
   };
@@ -77,7 +86,7 @@ async function bookingContent(
       row.sessions.startsAt.getTime() > Date.now() + TIME.DAY_MS)
   )
     return null;
-  if (type === JOB_TYPES.CANCELLATION) return cancellationContent(row, payload);
+  if (type === JOB_TYPES.CANCELLATION) return cancellationContent(db, row, payload);
   const content = await confirmationContent(db, row, appUrl, secret);
   return enrichedMail(content, row, type);
 }
@@ -124,6 +133,12 @@ async function confirmationContent(
     : `Gérer la réservation : ${appUrl}/manage#token=${encodeURIComponent(token)}`;
   return {
     to: booking.email,
+    senderName: row.organizations.name,
+    replyTo: await verifiedOrganizationEmail(
+      db,
+      row.organizations.id,
+      row.organizations.socialLinks.replyTo,
+    ),
     subject: 'Confirmation de votre réservation',
     text: `Votre place pour ${booking.activityName} est confirmée : ${time}. Montant encaissé : ${formatMoney(booking.amountPaidCents, booking.currency)}.\n${access}`,
   };
@@ -146,9 +161,19 @@ function enrichedMail(
   };
 }
 
-function cancellationContent(row: BookingMailRow, payload: unknown): MailContent {
+async function cancellationContent(
+  db: DrizzlePgDb,
+  row: BookingMailRow,
+  payload: unknown,
+): Promise<MailContent> {
   return {
     to: row.bookings.email,
+    senderName: row.organizations.name,
+    replyTo: await verifiedOrganizationEmail(
+      db,
+      row.organizations.id,
+      row.organizations.socialLinks.replyTo,
+    ),
     subject: SERVICE_MAIL.CANCELLATION,
     text: cancellationMessage({
       organizationName: row.organizations.name,
