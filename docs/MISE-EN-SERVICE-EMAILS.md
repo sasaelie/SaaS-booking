@@ -83,6 +83,10 @@ avant l’ouverture. Aucun abonnement payant n’est souscrit automatiquement.
 Les envois techniques ne drainent pas les anciens traitements. Ils ne créent
 aucune réservation ni aucun paiement.
 
+Le contrôle du 1er décembre a relevé l’avis `GHSA-ghv9-86vm-4v8m` dans l’outil
+de développement `cross-spawn`. La version corrigée `7.1.0` est imposée dans
+les overrides et le verrou npm. Le contrôle du registre repasse sans exception.
+
 ## Limites de lancement distinctes
 
 La configuration e-mail ne fournit pas les comptes de paiement réels, le stockage
@@ -98,3 +102,4 @@ Ces éléments doivent être attestés séparément avant de déclarer le lancem
 - Vercel, cron et offres : https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing
 - Vercel, usage commercial : https://vercel.com/docs/plans/hobby
 - Supabase, sauvegardes et restauration : https://supabase.com/docs/guides/platform/backups
+- GitHub Advisory Database, correctif cross-spawn : https://github.com/advisories/GHSA-ghv9-86vm-4v8m
