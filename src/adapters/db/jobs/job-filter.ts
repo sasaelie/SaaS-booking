@@ -16,7 +16,9 @@ export function notificationScope(scope?: JobScope) {
           sql`,`,
         )})`
       : sql``;
-    return sql`${types} ${scope.createdSince ? sql`AND created_at>=${scope.createdSince.toISOString()}::timestamptz` : sql``}`;
+    return sql`${types}
+      ${scope.organizationId ? sql`AND organization_id=${scope.organizationId}` : sql``}
+      ${scope.createdSince ? sql`AND created_at>=${scope.createdSince.toISOString()}::timestamptz` : sql``}`;
   }
   return scope
     ? sql`AND organization_id=${scope.organizationId} AND type=${scope.type} AND payload->>'bookingId' IN (${sql.join(

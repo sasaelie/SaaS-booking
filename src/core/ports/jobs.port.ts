@@ -11,6 +11,7 @@ export interface JobHandlerPort {
 export interface JobBatchOptions {
   readonly notificationsOnly: boolean;
   readonly createdSince?: Date;
+  readonly organizationId?: string;
 }
 export interface JobRunnerPort {
   runConfirmation(
