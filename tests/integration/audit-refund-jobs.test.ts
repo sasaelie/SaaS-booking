@@ -54,8 +54,12 @@ function createRunner(refund: PaymentGatewayPort['refundPayment']) {
         getTemporaryAdminViewUrl: async () => ok({ presignedUrl: '' }),
         deleteProofImmediately: async () => ok({ deleted: true }),
       },
-      resend: null,
-      mailFrom: null,
+      mail: {
+        available: false,
+        send: async () => {
+          throw Error('Refund tests must not send email');
+        },
+      },
       appUrl: 'http://127.0.0.1',
       secret: 'audit-only-no-real-effects',
     }),

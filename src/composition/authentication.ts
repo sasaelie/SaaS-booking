@@ -16,7 +16,7 @@ export function authentication(): Result<ApplicationAuth> {
   const secret = app.value.env.BETTER_AUTH_SECRET;
   if (!secret) return failure(ERROR_CODES.CONFIGURATION_ERROR, 'Authentication', 'configuration');
   instance = createApplicationAuth(app.value.pool, app.value.env, secret, (to, url, reset) =>
-    sendAuthEmail(app.value.services.resend, app.value.env.MAIL_FROM, to, url, reset),
+    sendAuthEmail(app.value.services.mail, to, url, reset),
   );
   return ok(instance);
 }

@@ -7,6 +7,7 @@ import { STAGING } from './staging';
 import { validatePublicTestEnvironment } from './public-test-env';
 import { publicBookingOrigin } from './booking-publication';
 import { StripeSecretKeySchema, validateProductionConfiguration } from './payment-security';
+import { validateMailConfiguration } from './mail-environment';
 const optionalSecret = z.string().min(INPUT_LIMITS.SECRET_MIN).optional();
 export const EnvironmentSchema = z
   .object({
@@ -32,7 +33,11 @@ export const EnvironmentSchema = z
     STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.email().optional(),
+    MAIL_DELIVERY_MODE: z.enum(['disabled', 'test', 'live']).optional(),
+    MAIL_TEST_RECIPIENT: z.email().optional(),
     CRON_SECRET: optionalSecret,
+    JOBS_MODE: z.enum(['disabled', 'notifications', 'all']).optional(),
+    JOBS_CREATED_SINCE: z.iso.datetime().optional(),
     BETTER_AUTH_SECRET: optionalSecret,
     STRIPE_CONNECT_CLIENT_ID: z.string().startsWith('ca_').optional(),
     STRIPE_CONNECT_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
@@ -52,6 +57,7 @@ export const EnvironmentSchema = z
   })
   .superRefine(validatePublicTestEnvironment)
   .superRefine(validateProductionConfiguration)
+  .superRefine(validateMailConfiguration)
   .superRefine((environment, context) => {
     if (
       Boolean(environment.PUBLIC_BOOKING_URL) !==

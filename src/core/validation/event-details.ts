@@ -23,6 +23,11 @@ export const SocialLinksSchema = z
     tiktok: safeUrl.optional(),
     website: safeUrl.optional(),
     phone: ContactPhoneSchema.optional(),
+    replyTo: z
+      .string()
+      .trim()
+      .pipe(z.union([z.email(), z.literal('')]))
+      .optional(),
   })
   .strict();
 export const EventDetailsSchema = z.object({

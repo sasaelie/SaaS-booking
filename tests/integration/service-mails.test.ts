@@ -92,6 +92,22 @@ it('includes the private venue in late confirmation and does not schedule a redu
     (await mailContent(db, 'CONFIRMATION', { bookingId: c.booking.bookingId }, url, secret))?.text,
   ).toContain('Private venue');
 });
+it('does not create new reminder jobs for reservations older than the controlled test cutover', async () => {
+  const c = await eventFixture();
+  const startsAt = new Date(Date.now() + 23 * 3600000);
+  await db
+    .update(sessions)
+    .set({ startsAt, endsAt: new Date(startsAt.getTime() + 7200000) })
+    .where(eq(sessions.id, c.booking.sessionId));
+  await db
+    .update(bookings)
+    .set({ createdAt: new Date(0), confirmedAt: new Date(0) })
+    .where(eq(bookings.id, c.booking.bookingId));
+  required(await scheduleReminders(db, new Date(), new Date(Date.now() - 60000)));
+  expect(
+    (await db.select().from(outboxJobs)).filter((job) => job.type === 'REMINDER'),
+  ).toHaveLength(0);
+});
 it('keeps saved participation conditions on existing reservations after an edit', async () => {
   const c = await eventFixture();
   const [before] = await db.select().from(bookings).where(eq(bookings.id, c.booking.bookingId));

@@ -1,10 +1,15 @@
 import { scheduleReminders } from './reminders';
-import { type NotificationScope } from './job-filter';
+import { type JobScope } from './job-filter';
 import { sql, eq, and, isNull } from 'drizzle-orm';
 import { outboxJobs } from '../schema';
 import { atomic, type Transaction } from '../transaction';
 import type { DrizzlePgDb } from '../client';
-import type { JobHandlerPort, JobRunnerPort, JobEffect } from '../../../core/ports/jobs.port';
+import type {
+  JobHandlerPort,
+  JobRunnerPort,
+  JobEffect,
+  JobBatchOptions,
+} from '../../../core/ports/jobs.port';
 import { JOB_RULES, JOB_TYPES } from '../../../config/constants';
 import { REFUND_STATES } from '../../../config/refunds';
 import { deferJob } from './defer';
@@ -41,11 +46,20 @@ async function completeEffect(
     .set({
       completedAt: new Date(),
       lastError: null,
-      payload: refundId
-        ? { ...RefundJobSchema.parse(job.payload), refundId, refundStatus: REFUND_STATES.SUCCEEDED }
-        : job.payload,
+      payload: completedPayload(job, effect),
     })
     .where(eq(outboxJobs.id, job.id));
+}
+function completedPayload(job: typeof outboxJobs.$inferSelect, effect: JobEffect) {
+  if (effect.refundId)
+    return {
+      ...RefundJobSchema.parse(job.payload),
+      refundId: effect.refundId,
+      refundStatus: REFUND_STATES.SUCCEEDED,
+    };
+  return effect.mailMessageId
+    ? sql`${outboxJobs.payload} || ${JSON.stringify({ mailMessageId: effect.mailMessageId })}::jsonb`
+    : job.payload;
 }
 async function finishJob(
   tx: Transaction,
@@ -78,7 +92,7 @@ async function finishJob(
   await deferJob(tx, job, result.error.code);
   return 'deferred';
 }
-async function runOne(db: DrizzlePgDb, handler: JobHandlerPort, scope?: NotificationScope) {
+async function runOne(db: DrizzlePgDb, handler: JobHandlerPort, scope?: JobScope) {
   const claimed = await claimJob(db, scope);
   if (!claimed.ok) return claimed;
   if (!claimed.value) return ok('empty' as const);
@@ -93,10 +107,12 @@ export class DrizzleJobRunner implements JobRunnerPort {
     private readonly db: DrizzlePgDb,
     private readonly handler: JobHandlerPort,
   ) {}
-  async runBatch(): Promise<Result<{ readonly completed: number; readonly deferred: number }>> {
-    const scheduled = await scheduleReminders(this.db);
+  async runBatch(
+    options?: JobBatchOptions,
+  ): Promise<Result<{ readonly completed: number; readonly deferred: number }>> {
+    const scheduled = await scheduleReminders(this.db, new Date(), options?.createdSince);
     if (!scheduled.ok) return scheduled;
-    return this.drain(JOB_RULES.BATCH_SIZE);
+    return this.drain(JOB_RULES.BATCH_SIZE, options);
   }
   runConfirmation(organizationId: string, bookingId: string) {
     return this.drain(1, { organizationId, bookingIds: [bookingId], type: JOB_TYPES.CONFIRMATION });
@@ -106,7 +122,7 @@ export class DrizzleJobRunner implements JobRunnerPort {
       ? this.drain(bookingIds.length, { organizationId, bookingIds, type: JOB_TYPES.CANCELLATION })
       : Promise.resolve(ok({ completed: 0, deferred: 0 }));
   }
-  private async drain(limit: number, scope?: NotificationScope) {
+  private async drain(limit: number, scope?: JobScope) {
     let completed = 0;
     let deferred = 0;
     for (let count = 0; count < limit; count++) {

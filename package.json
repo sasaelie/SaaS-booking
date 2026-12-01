@@ -13,6 +13,7 @@
     "format": "prettier --write src scripts tests",
     "db:migrate": "node --import tsx scripts/migrate.ts",
     "check:deployment": "node --import tsx scripts/check-deployment.ts",
+    "check:mail": "node --import tsx scripts/check-mail.ts",
     "check:database-role": "node --import tsx scripts/check-database-role.ts",
     "db:provision-backend": "node --import tsx scripts/provision-backend-login.ts",
     "check:storage": "node --import tsx scripts/check-storage.ts",
@@ -67,6 +68,7 @@
   },
   "type": "module",
   "overrides": {
+    "cross-spawn": "7.1.0",
     "minimatch": "11.0.5",
     "exceljs": {
       "uuid": "11.1.1"
