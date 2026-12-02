@@ -48,6 +48,10 @@ it('reuses an open checkout and customer and refuses an incorrect monthly price'
   required(await gateway.checkout(owner.actor, owner.organizationId));
   expect(mock.state.customerCount).toBe(1);
   expect(mock.state.checkoutCount).toBe(1);
+  const body = new URLSearchParams(mock.state.lastCheckoutBody);
+  expect(body.get('automatic_tax[enabled]')).toBe('true');
+  expect(body.get('customer_update[address]')).toBe('auto');
+  expect(body.get('tax_id_collection[enabled]')).toBe('true');
   mock.state.unitAmount = 2000;
   expect((await gateway.checkout(owner.actor, owner.organizationId)).ok).toBe(false);
   expect(mock.state.checkoutCount).toBe(1);
@@ -76,6 +80,17 @@ it('validates the annual price and does not open two different subscription chec
   const body = new URLSearchParams(mock.state.lastCheckoutBody);
   expect(body.get('line_items[0][price]')).toBe('price_annual');
   expect(body.get('metadata[billing_interval]')).toBe('year');
+  expect(body.get('automatic_tax[enabled]')).toBe('true');
   expect((await gateway.checkout(owner.actor, owner.organizationId, 'month')).ok).toBe(false);
   expect(mock.state.checkoutCount).toBe(1);
+});
+it('refuses prices that can add tax above the published final subscription price', async () => {
+  const owner = await portalFixture();
+  const mock = billingStripe();
+  const gateway = new StripeSubscriptionAdapter(pool, mock.settings);
+  for (const behavior of ['exclusive', 'unspecified']) {
+    mock.state.taxBehavior = behavior;
+    expect((await gateway.checkout(owner.actor, owner.organizationId)).ok).toBe(false);
+  }
+  expect(mock.state.checkoutCount).toBe(0);
 });

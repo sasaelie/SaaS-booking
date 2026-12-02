@@ -29,6 +29,7 @@ export function billingStripe() {
 function createState() {
   return {
     unitAmount: 2900,
+    taxBehavior: 'inclusive',
     customerCount: 0,
     checkoutCount: 0,
     open: false,
@@ -48,6 +49,7 @@ const price = {
   id: 'price_monthly',
   unit_amount: 2900,
   currency: 'eur',
+  tax_behavior: 'inclusive',
   recurring: { interval: 'month', interval_count: 1 },
 };
 function subscription(state: BillingState) {
@@ -106,9 +108,11 @@ function priceReply(state: BillingState, path: string) {
       ...price,
       id: 'price_annual',
       unit_amount: 26000,
+      tax_behavior: state.taxBehavior,
       recurring: { interval: 'year', interval_count: 1 },
     };
-  if (path === '/v1/prices/price_monthly') return { ...price, unit_amount: state.unitAmount };
+  if (path === '/v1/prices/price_monthly')
+    return { ...price, unit_amount: state.unitAmount, tax_behavior: state.taxBehavior };
   return null;
 }
 

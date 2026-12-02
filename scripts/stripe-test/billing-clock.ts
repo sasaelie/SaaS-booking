@@ -62,4 +62,6 @@ export async function expire(context: TestBilling) {
     providerStatus: 'canceled',
     applicationStatus: 'CANCELED',
   });
+  assert((await context.stripe.testHelpers.testClocks.del(context.clockId)).deleted);
+  evidence('cleanup', { clockId: context.clockId, deleted: true });
 }

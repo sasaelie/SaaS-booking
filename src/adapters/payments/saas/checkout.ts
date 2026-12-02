@@ -9,6 +9,7 @@ import {
   acceptedPrices,
 } from './context';
 import { syncSubscription } from './sync';
+import { subscriptionCheckoutParameters } from './checkout-parameters';
 import { COMMERCIAL } from '../../../config/commercial';
 import { ERROR_CODES, SAAS } from '../../../config/constants';
 import { failure } from '../../../lib/errors';
@@ -33,6 +34,7 @@ async function createCheckout(context: BillingContext, customer: string) {
     price.unit_amount !==
       (context.interval === 'year' ? COMMERCIAL.ANNUAL_CENTS : COMMERCIAL.MONTHLY_CENTS) ||
     price.currency !== SAAS.CURRENCY.toLowerCase() ||
+    price.tax_behavior !== COMMERCIAL.PRICE_TAX_BEHAVIOR ||
     price.recurring?.interval !== (context.interval ?? 'month') ||
     price.recurring.interval_count !== SAAS.INTERVAL_COUNT
   )
@@ -43,19 +45,7 @@ async function createCheckout(context: BillingContext, customer: string) {
       ? ok({ url: previous.url })
       : failure(ERROR_CODES.CONFLICT, 'Subscription', 'checkout-already-open');
   const session = await context.stripe.checkout.sessions.create(
-    {
-      mode: 'subscription',
-      customer,
-      line_items: [{ price: priceId, quantity: 1 }],
-      billing_address_collection: 'required',
-      metadata: {
-        organization_id: context.organizationId,
-        billing_interval: context.interval ?? 'month',
-      },
-      subscription_data: { metadata: { organization_id: context.organizationId } },
-      success_url: `${billingReturn(context)}?retour=paiement`,
-      cancel_url: billingReturn(context),
-    },
+    subscriptionCheckoutParameters(context, customer, priceId),
     {
       idempotencyKey: `saas-checkout:${context.organizationId}:${context.interval ?? 'month'}:${Math.floor(Date.now() / SAAS.CHECKOUT_BUCKET_MS)}`,
     },
