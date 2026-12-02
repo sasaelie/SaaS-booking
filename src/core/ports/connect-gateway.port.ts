@@ -2,7 +2,7 @@ import type { Result } from '../../lib/result';
 import type { PortalActor } from './portal-models';
 export interface EmbeddedAccountStatus {
   readonly ready: boolean;
-  readonly status: 'active' | 'needs_information' | 'in_review' | 'restricted';
+  readonly status: 'new' | 'active' | 'needs_information' | 'in_review' | 'restricted';
 }
 export interface ConnectGatewayPort {
   embeddedSession(

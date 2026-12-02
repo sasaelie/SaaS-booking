@@ -101,6 +101,8 @@ export function refreshEmbeddedAccount(
 ) {
   return atomic(db, 'Connect', async (tx) => {
     const org = await lockedOrganization(tx, actor, id);
+    if (org && !org.platform && !org.embedded && !org.accountId)
+      return ok({ ready: false, status: 'new' as const });
     if (!org || !org.embedded || !org.accountId || org.platform)
       return failure(ERROR_CODES.CONFLICT, 'Connect', 'refreshEmbedded');
     const accountId = org.accountId;

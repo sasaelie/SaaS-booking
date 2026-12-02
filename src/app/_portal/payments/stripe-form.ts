@@ -26,14 +26,14 @@ function loadScript(): Promise<void> {
   return scriptReady;
 }
 
-async function newSecret(organizationId: string): Promise<string> {
+export async function newSecret(organizationId: string): Promise<string> {
   const result = await portalRequest({ action: 'embedded-stripe-session', input: organizationId });
   if ('error' in result || !result.data?.clientSecret) throw new Error(UI.DOSSIER_ERROR);
   return result.data.clientSecret;
 }
 
 interface Options {
-  readonly organizationId: string;
+  readonly fetchSecret: () => Promise<string>;
   readonly publishableKey: string;
   readonly signal: AbortSignal;
   readonly onExit: () => void;
@@ -44,7 +44,7 @@ interface Options {
 export async function mountStripeForm(host: HTMLElement, options: Options) {
   await loadScript();
   if (options.signal.aborted) return;
-  let secret: string | undefined = await newSecret(options.organizationId);
+  let secret: string | undefined = await options.fetchSecret();
   if (options.signal.aborted) return;
   const instance = loadConnectAndInitialize({
     publishableKey: options.publishableKey,
@@ -53,7 +53,7 @@ export async function mountStripeForm(host: HTMLElement, options: Options) {
       if (options.signal.aborted) throw new Error(UI.DOSSIER_ERROR);
       const initial = secret;
       secret = undefined;
-      return initial ?? newSecret(options.organizationId);
+      return initial ?? options.fetchSecret();
     },
   });
   registerStripeLogout(instance.logout);

@@ -75,6 +75,32 @@ async function fakeStripe(page: Page, failFirstLoad: boolean) {
   return attempts;
 }
 
+async function refuseActivation(page: Page) {
+  const sent = Promise.withResolvers<boolean>();
+  const release = Promise.withResolvers<boolean>();
+  let checks = 0;
+  await page.route(provider, (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: stripeFixture }),
+  );
+  await page.route('**/api/portal/command', async (route) => {
+    switch (route.request().postDataJSON().action) {
+      case 'embedded-stripe-session':
+        sent.resolve(true);
+        await release.promise;
+        return route.fulfill({
+          status: 400,
+          json: { success: false, code: 'PAYMENT_PROVIDER_ERROR' },
+        });
+      case 'refresh-embedded-stripe':
+        checks++;
+        if (checks === 1)
+          return route.fulfill({ status: 503, json: { success: false, code: 'INTERNAL_ERROR' } });
+    }
+    return route.continue();
+  });
+  return { sent: sent.promise, release: () => release.resolve(true), checks: () => checks };
+}
+
 test.afterAll(closeBrowserDatabase);
 
 if (!paymentsEnabled() && process.env['PUBLIC_TEST_MODE'] !== 'true') {
@@ -87,6 +113,30 @@ if (!paymentsEnabled() && process.env['PUBLIC_TEST_MODE'] !== 'true') {
 }
 
 if (embedded) {
+  test('owner can retry verification and activate again after an interrupted request', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const request = await refuseActivation(page);
+    const root = await signInAsOwner(page);
+    await page.goto(`${root}/reglages#paiements`);
+    const panel = page.locator('#paiements');
+    const activation = panel.getByRole('button', { name: UI.ACTIVATE });
+    await activation.click();
+    await request.sent;
+    await panel.getByRole('button', { name: UI.FINISH_LATER }).click();
+    await expect(panel.getByRole('status')).toHaveText(UI.VERIFYING);
+    expect(request.checks()).toBe(0);
+    request.release();
+    await expect(panel.getByRole('status')).toHaveText(UI.VERIFY_ERROR);
+    await panel.getByRole('button', { name: UI.RETRY }).click();
+    await expect(activation).toBeVisible();
+    await activation.click();
+    await expect(panel.getByRole('alert')).toHaveText(UI.DOSSIER_ERROR);
+    await panel.getByRole('button', { name: UI.FINISH_LATER }).click();
+    await expect(activation).toBeVisible();
+    await expect(panel.getByRole('button', { name: UI.RESUME })).toHaveCount(0);
+  });
   test('owner can retry an interrupted mobile activation and resume an incomplete dossier', async ({
     page,
   }) => {

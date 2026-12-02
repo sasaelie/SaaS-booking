@@ -3,7 +3,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { db } from './database';
 import { portalFixture } from './portal-fixtures';
 import { required } from '../../src/adapters/db/transaction';
-import { createEmbeddedSession } from '../../src/adapters/payments/connect-embedded';
+import {
+  createEmbeddedSession,
+  refreshEmbeddedAccount,
+} from '../../src/adapters/payments/connect-embedded';
 
 afterEach(() => vi.restoreAllMocks());
 function stripeWith(response: Response) {
@@ -33,6 +36,12 @@ it('keeps the Stripe refusal private and correlates it with the server request j
   const logs = logged.mock.calls.flat().join(' ');
   expect(logs).toContain('permission_denied status=403 request=req_TestConnect');
   expect(logs).not.toContain('private-provider-details');
+  expect(required(await refreshEmbeddedAccount(db, stripe, org.actor, org.organizationId))).toEqual(
+    {
+      ready: false,
+      status: 'new',
+    },
+  );
   expect(request).toHaveBeenCalledTimes(1);
   expect(
     required(await org.repository.getOrganization(org.actor, org.organizationId)).merchantAccountId,

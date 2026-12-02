@@ -4,10 +4,10 @@ import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import { SETTINGS_UI as UI } from '../../../config/constants';
 import { portalRequest } from '../portal-request';
-import { mountStripeForm } from './stripe-form';
+import { mountStripeForm, newSecret } from './stripe-form';
 
-const paymentStatus = z.enum(['active', 'in_review', 'needs_information', 'restricted']);
-type Status = z.infer<typeof paymentStatus> | 'new' | 'pending' | 'error' | 'verifying';
+const paymentStatus = z.enum(['new', 'active', 'in_review', 'needs_information', 'restricted']);
+type Status = z.infer<typeof paymentStatus> | 'pending' | 'error' | 'verifying';
 interface Props {
   readonly organizationId: string;
   readonly publishableKey: string;
@@ -27,16 +27,28 @@ const statusMessages: Record<Status, string> = {
 function actionLabel(status: Status) {
   if (status === 'active' || status === 'in_review') return UI.REVIEW_INFO;
   if (status === 'new') return UI.ACTIVATE;
+  if (status === 'error') return UI.RETRY;
   return UI.RESUME;
 }
-export function EmbeddedPaymentSettings({ organizationId, publishableKey, ready, started }: Props) {
+function useDossier({ organizationId, ready, started }: Props) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>(ready ? 'active' : started ? 'pending' : 'new');
+  const pendingRequest = useRef<Promise<void> | undefined>(undefined);
+  const fetchSecret = useCallback(() => {
+    const request = newSecret(organizationId);
+    pendingRequest.current = request.then(
+      () => undefined,
+      () => undefined,
+    );
+    return request;
+  }, [organizationId]);
   const router = useRouter();
   const close = useCallback(async () => {
     setOpen(false);
     setStatus('verifying');
     try {
+      // Check the committed dossier even if its form was closed while provisioning.
+      await pendingRequest.current;
       const result = await portalRequest({
         action: 'refresh-embedded-stripe',
         input: organizationId,
@@ -47,9 +59,13 @@ export function EmbeddedPaymentSettings({ organizationId, publishableKey, ready,
       setStatus('error');
     }
   }, [organizationId, router]);
+  return { open, setOpen, status, close, fetchSecret };
+}
+export function EmbeddedPaymentSettings(props: Props) {
+  const { open, setOpen, status, close, fetchSecret } = useDossier(props);
   if (open)
     return (
-      <StripeForm organizationId={organizationId} publishableKey={publishableKey} close={close} />
+      <StripeForm fetchSecret={fetchSecret} publishableKey={props.publishableKey} close={close} />
     );
   return (
     <div className="portal-form portal-form-compact">
@@ -62,7 +78,7 @@ export function EmbeddedPaymentSettings({ organizationId, publishableKey, ready,
         className="liquid-ice-button portal-button portal-action-button"
         type="button"
         disabled={status === 'verifying'}
-        onClick={() => setOpen(true)}
+        onClick={() => (status === 'error' ? void close() : setOpen(true))}
       >
         {actionLabel(status)}
       </button>
@@ -70,10 +86,11 @@ export function EmbeddedPaymentSettings({ organizationId, publishableKey, ready,
   );
 }
 
-interface FormProps extends Pick<Props, 'organizationId' | 'publishableKey'> {
+interface FormProps extends Pick<Props, 'publishableKey'> {
+  readonly fetchSecret: () => Promise<string>;
   readonly close: () => void;
 }
-function useStripeForm({ organizationId, publishableKey, close }: FormProps) {
+function useStripeForm({ fetchSecret, publishableKey, close }: FormProps) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'visible' | 'error'>('loading');
   const [attempt, retry] = useState(0);
@@ -90,7 +107,7 @@ function useStripeForm({ organizationId, publishableKey, close }: FormProps) {
     setState('loading');
     void mountStripeForm(host.current, {
       signal,
-      organizationId,
+      fetchSecret,
       publishableKey,
       onExit: () => {
         if (!signal.aborted) close();
@@ -101,7 +118,7 @@ function useStripeForm({ organizationId, publishableKey, close }: FormProps) {
       onError,
     }).catch(onError);
     return () => controller.abort();
-  }, [organizationId, publishableKey, close, attempt]);
+  }, [fetchSecret, publishableKey, close, attempt]);
   return { host, state, retry: () => retry((value) => value + 1) };
 }
 function StripeForm(props: FormProps) {
