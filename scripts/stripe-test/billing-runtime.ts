@@ -5,6 +5,7 @@ import { readEnvironment } from '../../src/config/env';
 import { stripeTestEnabled } from '../../src/config/staging';
 import { SAAS } from '../../src/config/constants';
 import { STRIPE_TEST_VALIDATION as QA } from '../../src/config/stripe-test-validation';
+import { COMMERCIAL } from '../../src/config/commercial';
 import { createDatabase } from '../../src/adapters/db/client';
 import { required } from '../../src/adapters/db/transaction';
 const Arguments = z.tuple([
@@ -28,15 +29,7 @@ async function validated(pool: ReturnType<typeof createDatabase>['pool'], stripe
     [organizationId, slug, customerId],
   );
   assert.equal(result.rowCount, 1, 'Expected one scoped TEST organization');
-  const customer = await stripe.customers.retrieve(customerId);
-  assert(!customer.deleted && !customer.livemode, 'Expected TEST customer');
-  assert.equal(customer.test_clock, clockId, 'Expected isolated test clock');
-  assert.equal(
-    customer.metadata['organization_id'],
-    organizationId,
-    'Unexpected customer organization',
-  );
-  assert(customer.metadata['qa_run']?.startsWith(QA.RUN_PREFIX), 'QA metadata required');
+  await validateCustomer(stripe, customerId, clockId, organizationId);
   evidence('customer-verified', { customerId, clockId });
   const clock = await stripe.testHelpers.testClocks.retrieve(clockId);
   assert(!clock.livemode && clock.name?.endsWith(slug.slice(-8)), 'Unexpected clock');
@@ -50,7 +43,45 @@ async function validated(pool: ReturnType<typeof createDatabase>['pool'], stripe
     organizationId,
     'Unexpected subscription organization',
   );
-  return { pool, stripe, organizationId, clockId, customerId, subscriptionId, action };
+  return {
+    pool,
+    stripe,
+    organizationId,
+    clockId,
+    customerId,
+    subscriptionId,
+    action,
+    expectedAmountCents: subscriptionAmount(subscription),
+  };
+}
+async function validateCustomer(
+  stripe: Stripe,
+  customerId: string,
+  clockId: string,
+  organizationId: string,
+) {
+  const customer = await stripe.customers.retrieve(customerId);
+  assert(!customer.deleted && !customer.livemode, 'Expected TEST customer');
+  assert.equal(customer.test_clock, clockId, 'Expected isolated test clock');
+  assert.equal(
+    customer.metadata['organization_id'],
+    organizationId,
+    'Unexpected customer organization',
+  );
+  assert(customer.metadata['qa_run']?.startsWith(QA.RUN_PREFIX), 'QA metadata required');
+}
+function subscriptionAmount(subscription: Stripe.Subscription) {
+  const price = subscription.items.data[0]?.price;
+  const interval = price?.recurring?.interval;
+  assert(
+    price && (interval === 'month' || interval === 'year'),
+    'Monthly or annual price required',
+  );
+  const expected = interval === 'year' ? COMMERCIAL.ANNUAL_CENTS : COMMERCIAL.MONTHLY_CENTS;
+  assert.equal(price.unit_amount, expected, 'Unexpected TEST subscription amount');
+  assert.equal(price.currency, 'eur', 'Unexpected TEST currency');
+  assert.equal(price.tax_behavior, COMMERCIAL.PRICE_TAX_BEHAVIOR, 'Inclusive price required');
+  return expected;
 }
 export async function withTestBilling(run: (context: TestBilling) => Promise<void>) {
   const env = required(readEnvironment());
@@ -87,4 +118,14 @@ export async function storedStatus(context: TestBilling, status: string) {
 }
 export function evidence(stage: string, values: Readonly<Record<string, unknown>>) {
   console.info(JSON.stringify({ privateStripeTest: { stage, ...values, realPayments: false } }));
+}
+export async function storedInvoice(context: TestBilling, invoiceId: string) {
+  await waitFor(async () => {
+    const result = await context.pool.query<{ count: number; amount: number }>(
+      `SELECT count(*)::int AS count,max(amount_cents)::int AS amount FROM financial_entries
+       WHERE organization_id=$1 AND source_key=$2 AND kind='SUBSCRIPTION'`,
+      [context.organizationId, `subscription:${invoiceId}`],
+    );
+    return result.rows[0]?.count === 1 && result.rows[0]?.amount === context.expectedAmountCents;
+  }, 'Paid invoice was not recorded exactly once');
 }

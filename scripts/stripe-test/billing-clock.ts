@@ -39,7 +39,7 @@ export async function nextInvoice(
   }, 'Renewal did not reach expected provider status');
   const invoice = await context.stripe.invoices.retrieve(invoiceId);
   assert.equal(invoice.currency, 'eur');
-  assert.equal(invoice.total, QA.EXPECTED_AMOUNT_CENTS);
+  assert.equal(invoice.total, context.expectedAmountCents);
   assert(!invoice.livemode, 'Live invoice forbidden');
   return invoice;
 }

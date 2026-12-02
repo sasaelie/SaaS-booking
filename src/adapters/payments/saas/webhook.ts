@@ -64,15 +64,23 @@ export class StripeSubscriptionWebhook implements SubscriptionWebhookPort {
       return this.handleInvoice(event, settings);
     if (event.type === 'charge.refunded' && !event.account) {
       const charge = event.data.object;
-      return billingLock(this.pool, charge.id, (db) =>
-        recordSubscriptionRefund(db, charge, settings),
+      return billingLock(
+        this.pool,
+        charge.id,
+        (db) => recordSubscriptionRefund(db, charge, settings),
+        true,
       );
     }
     const parsed = billingEvent(event);
     if (!parsed.ok) return parsed;
     const payment = parsed.value;
     return payment
-      ? billingLock(this.pool, payment.organizationId, (db) => applyEvent(db, payment, settings))
+      ? billingLock(
+          this.pool,
+          payment.organizationId,
+          (db) => applyEvent(db, payment, settings),
+          true,
+        )
       : ok(undefined);
   }
   private async handleInvoice(
@@ -83,19 +91,24 @@ export class StripeSubscriptionWebhook implements SubscriptionWebhookPort {
     if (!mapped.ok) return mapped;
     const payment = mapped.value;
     if (!payment) return ok(undefined);
-    return billingLock(this.pool, payment.organizationId, async (db) => {
-      if (event.type === 'invoice.paid') {
-        const recorded = await recordSubscriptionInvoice(db, event.data.object, settings);
-        if (!recorded.ok) return recorded;
-      }
-      return applyEvent(
-        db,
-        payment,
-        settings,
-        event.type === 'invoice.payment_failed'
-          ? STRIPE_BILLING.PAYMENT_FAILED
-          : STRIPE_BILLING.INVOICE_PAID,
-      );
-    });
+    return billingLock(
+      this.pool,
+      payment.organizationId,
+      async (db) => {
+        if (event.type === 'invoice.paid') {
+          const recorded = await recordSubscriptionInvoice(db, event.data.object, settings);
+          if (!recorded.ok) return recorded;
+        }
+        return applyEvent(
+          db,
+          payment,
+          settings,
+          event.type === 'invoice.payment_failed'
+            ? STRIPE_BILLING.PAYMENT_FAILED
+            : STRIPE_BILLING.INVOICE_PAID,
+        );
+      },
+      true,
+    );
   }
 }

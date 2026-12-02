@@ -3,6 +3,7 @@ import { STRIPE_TEST_VALIDATION as QA } from '../src/config/stripe-test-validati
 import {
   withTestBilling,
   storedStatus,
+  storedInvoice,
   evidence,
   type TestBilling,
 } from './stripe-test/billing-runtime';
@@ -11,10 +12,17 @@ async function renewal(context: TestBilling) {
   const initial = await context.stripe.subscriptions.retrieve(context.subscriptionId);
   assert.equal(initial.status, 'active');
   assert(!initial.cancel_at_period_end, 'Renewal must be enabled');
+  const firstInvoice =
+    typeof initial.latest_invoice === 'string'
+      ? initial.latest_invoice
+      : initial.latest_invoice?.id;
+  assert(firstInvoice, 'Initial invoice required');
+  await storedInvoice(context, firstInvoice);
   const invoice = await nextInvoice(context, initial, 'active');
   assert.equal(invoice.status, 'paid');
-  assert.equal(invoice.amount_paid, QA.EXPECTED_AMOUNT_CENTS);
+  assert.equal(invoice.amount_paid, context.expectedAmountCents);
   await storedStatus(context, 'ACTIVE');
+  await storedInvoice(context, invoice.id);
   evidence('renewal', {
     invoiceId: invoice.id,
     amountPaid: invoice.amount_paid,
@@ -44,8 +52,9 @@ async function failureAndRecovery(context: TestBilling) {
     });
     const paid = await context.stripe.invoices.pay(invoice.id, { payment_method: working });
     assert.equal(paid.status, 'paid');
-    assert.equal(paid.amount_paid, QA.EXPECTED_AMOUNT_CENTS);
+    assert.equal(paid.amount_paid, context.expectedAmountCents);
     await storedStatus(context, 'ACTIVE');
+    await storedInvoice(context, paid.id);
     evidence('recovered', {
       invoiceId: paid.id,
       amountPaid: paid.amount_paid,
