@@ -122,7 +122,7 @@ Les moyens de paiement réels, les tarifs d'abonnement, Connect, la fiscalité, 
 tâches planifiées complètes et les derniers parcours visuels restent à valider.
 Cette passe ne constitue pas une autorisation de fusion ou d'ouverture des paiements réels.
 
-## Contrôle de sécurité bloquant avant fusion
+## Contrôle de sécurité détecté pendant cette passe
 
 Le job GitHub Actions Security maintenance du commit applicatif a échoué sur
 `npm run check:security`. Les trois identifiants non revus sont :
@@ -130,13 +130,14 @@ Le job GitHub Actions Security maintenance du commit applicatif a échoué sur
 Les avis officiels portent sur minimatch ; le projet impose actuellement 11.0.5.
 Les avis mis à jour le 1er décembre indiquent 11.0.8 comme version corrigée commune.
 
-Il faut mettre à jour la dépendance verrouillée et son override, exécuter npm ci,
-npm run verify, les contrôles de dépendances et les vérifications de compilation.
+Mise à jour du 2 décembre : l'override et le lockfile utilisent maintenant 11.0.8.
+L'installation, npm run verify et check:security ont été exécutés avec succès.
+Cette correction reste dans la branche de travail jusqu'à validation de la fusion.
 Aucune exception de sécurité n'a été ajoutée pour masquer ces alertes.
 La présence d'une version concernée est vérifiée ; l'exploitabilité depuis les
 entrées publiques du SaaS n'est pas affirmée sans revue des chemins et traces déployés.
 
-L'environnement Cloud indisponible empêche encore de régénérer et valider le lockfile.
+L'environnement Cloud a ensuite été rétabli ; le verrou de dépendances est validé.
 Le pipeline Verify du commit applicatif a validé les étapes TypeScript, ESLint,
 unitaires, PostgreSQL, rôle SQL et compilation, puis a été remplacé par la nouvelle
 exécution du commit documentaire pendant l'installation des navigateurs.

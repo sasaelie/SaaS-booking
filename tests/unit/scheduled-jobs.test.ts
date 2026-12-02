@@ -8,6 +8,16 @@ const state = vi.hoisted(() => ({
   },
   runBatch: vi.fn(),
   retention: vi.fn(),
+  start: vi.fn(),
+  finish: vi.fn(),
+  after: vi.fn(),
+}));
+vi.mock('next/server', () => ({ after: state.after }));
+vi.mock('../../src/adapters/db/monitoring/runs', () => ({
+  DrizzleOperationalRuns: class {
+    start = state.start;
+    finish = state.finish;
+  },
 }));
 vi.mock('../../src/composition/runtime', () => ({
   runtime: () => ({ ok: true, value: { env: state.env, runner: { runBatch: state.runBatch } } }),
@@ -26,11 +36,15 @@ beforeEach(() => {
   state.env.OPERATIONAL_PURGE_ENABLED = 'false';
   state.runBatch.mockResolvedValue({ ok: true, value: { completed: 1, deferred: 0 } });
   state.retention.mockResolvedValue({ ok: true, value: {} });
+  state.start.mockResolvedValue({ ok: true, value: 'run-test' });
+  state.finish.mockResolvedValue({ ok: true, value: undefined });
 });
 it('rejects anonymous GET and POST without claiming jobs or touching retention', async () => {
   for (const handler of [GET, POST]) expect((await handler(request(false))).status).toBe(401);
   expect(state.runBatch).not.toHaveBeenCalled();
   expect(state.retention).not.toHaveBeenCalled();
+  expect(state.start).not.toHaveBeenCalled();
+  expect(state.after).not.toHaveBeenCalled();
 });
 it('supports authenticated cron GET while preserving notification scope and the cutover timestamp', async () => {
   const response = await GET(request());
@@ -41,6 +55,11 @@ it('supports authenticated cron GET while preserving notification scope and the 
     createdSince: new Date(state.env.JOBS_CREATED_SINCE),
   });
   expect(state.retention).not.toHaveBeenCalled();
+  expect(state.finish).toHaveBeenCalledWith('run-test', {
+    ok: true,
+    value: { completed: 1, deferred: 0 },
+  });
+  expect(state.after).toHaveBeenCalledOnce();
 });
 it('requires separate explicit activation before anonymizing data', async () => {
   state.env.JOBS_MODE = 'all';
@@ -54,4 +73,17 @@ it('leaves all queued work untouched when the scheduler is disabled', async () =
   state.env.JOBS_MODE = 'disabled';
   expect((await GET(request())).status).toBe(503);
   expect(state.runBatch).not.toHaveBeenCalled();
+});
+it('keeps processing business jobs if the optional monitoring recorder is unavailable', async () => {
+  state.start.mockResolvedValue({ ok: false, error: { code: 'INTERNAL_ERROR' } });
+  expect((await GET(request())).status).toBe(200);
+  expect(state.runBatch).toHaveBeenCalledOnce();
+  expect(state.finish).not.toHaveBeenCalled();
+});
+it('records a failed batch before scheduling the administrator alert', async () => {
+  const failure = { ok: false, error: { code: 'INTERNAL_ERROR' } };
+  state.runBatch.mockResolvedValue(failure);
+  expect((await GET(request())).status).toBe(500);
+  expect(state.finish).toHaveBeenCalledWith('run-test', failure);
+  expect(state.after).toHaveBeenCalledOnce();
 });

@@ -38,6 +38,16 @@ La présente demande sert à conserver ce plan ; elle ne lance pas ces opératio
   pour cette application, même en TEST. Avant tout appel fournisseur, confirmer
   l'identifiant du compte destiné à MTVC ; ne pas choisir une connexion disponible
   par défaut. Les essais historiques dans Tsu sont exclus de la validation MTVC.
+- Accès MTVC confirmé ensuite par l'utilisateur : le compte `Mtvc` de sa capture
+  correspond à `acct_1UhvjBLlVTjMP5e9`, en TEST (`livemode=false`). L'accès distinct
+  `environnement de test Mtvc`, `acct_1UgsOfLIjVH98bQw`, n'a pas été utilisé dans
+  cette passe. Vérifier la concordance du compte avant toute nouvelle configuration.
+- Essais intégrés du 1er décembre : cinq paiements MTVC TEST confirmés, confirmations
+  e-mail livrées, refus/nouvel essai, 3D Secure et remboursements vérifiés selon le
+  [compte rendu](VALIDATION-STRIPE-MTVC-2026-12-01.md). Les limites y sont explicites.
+  La clé d'automatisation Vercel a ensuite été autorisée par l'utilisateur, utilisée
+  puis révoquée. Les notifications de QA ont été désactivées et les réglages
+  Preview rétablis ; les réactiver correctement avant un nouveau paiement de TEST.
 - Raccorder les comptes et paramètres du prestataire retenu pour la production.
 - Sélectionner le prestataire réel par la configuration serveur ; conserver le
   simulateur uniquement dans les environnements de test.
@@ -81,6 +91,15 @@ La présente demande sert à conserver ce plan ; elle ne lance pas ces opératio
 - Vérifier leur exécution, la surveillance des erreurs et les protections d’accès.
 - Conserver les secrets côté serveur et vérifier que la production utilise ses propres
   paramètres, sans les restrictions ou identifiants fictifs du TEST public.
+
+- Surveillance ajoutée le 2 décembre : Administration → Suivi → Surveillance,
+  journal filtré/paginé, e-mails acceptés/échecs, contrôles de montants et de tâches,
+  trace des passages automatiques. Migration 029 appliquée à la base de TEST.
+- Alertes administrateur privées : désactivées par défaut, adresse configurable,
+  un récapitulatif critique au maximum par jour après passage des tâches.
+  Un contrôle externe de disponibilité reste à raccorder pour une panne complète.
+- Dépendance minimatch mise à jour à 11.0.8 ; vérification de sécurité réussie.
+  Ne pas considérer cette correction déployée sur main avant fusion validée.
 
 ## 7. Validation finale et ouverture
 
