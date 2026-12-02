@@ -6,7 +6,7 @@ export const PortalResponseSchema = z.object({
   data: z
     .object({
       clientSecret: z.string().min(1).optional(),
-      status: z.enum(['active', 'in_review', 'needs_information', 'restricted']).optional(),
+      status: z.unknown().optional(),
       organizationId: z.string().optional(),
       activityId: z.string().optional(),
       url: z.url().nullable().optional(),

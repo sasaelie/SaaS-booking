@@ -1,19 +1,13 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import { SETTINGS_UI as UI } from '../../../config/constants';
 import { portalRequest } from '../portal-request';
 import { mountStripeForm } from './stripe-form';
 
-type Status =
-  | 'new'
-  | 'pending'
-  | 'needs_information'
-  | 'in_review'
-  | 'active'
-  | 'restricted'
-  | 'error'
-  | 'verifying';
+const paymentStatus = z.enum(['active', 'in_review', 'needs_information', 'restricted']);
+type Status = z.infer<typeof paymentStatus> | 'new' | 'pending' | 'error' | 'verifying';
 interface Props {
   readonly organizationId: string;
   readonly publishableKey: string;
@@ -47,7 +41,7 @@ export function EmbeddedPaymentSettings({ organizationId, publishableKey, ready,
         action: 'refresh-embedded-stripe',
         input: organizationId,
       });
-      setStatus(result.data?.status ?? 'error');
+      setStatus(paymentStatus.safeParse(result.data?.status).data ?? 'error');
       router.refresh();
     } catch {
       setStatus('error');

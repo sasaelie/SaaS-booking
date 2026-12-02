@@ -9,31 +9,46 @@ import {
 } from './portal-fixtures';
 import { administrationFinance, issuer } from './administration-fixtures';
 test.afterAll(closeBrowserDatabase);
-test('separates platform revenues from organizer funds and exports the actual signed entries', async ({
-  page,
-}, info) => {
-  const space = await administrationFinance();
-  await login(page, space);
-  await page.goto(`/plateforme/finances?search=${space.slug}`);
-  await expect(page.locator('.administration-finance-summary')).toContainText('29,40');
-  const csv = await page.request.get(`/api/plateforme/export?search=${space.slug}&format=csv`);
-  expect(csv.ok()).toBe(true);
-  const text = await csv.text();
-  expect(text).toContain('Commission plateforme');
-  expect(text).toContain('"150"');
-  expect(text).toContain('"-40"');
-  expect(text).toContain('"-70"');
-  const xlsx = await page.request.get(`/api/plateforme/export?search=${space.slug}&format=xlsx`);
-  expect(xlsx.ok()).toBe(true);
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(new Uint8Array(await xlsx.body()).buffer);
-  expect(workbook.getWorksheet('Journal')?.rowCount).toBe(6);
-  for (const width of [320, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 1000 });
-    await noHorizontalOverflow(page);
-    await page.screenshot({ path: info.outputPath(`finance-${width}.png`), fullPage: true });
-  }
-});
+for (const scenario of [
+  { model: 'DESTINATION', balance: '29,40 €', cost: '-0,70 €', payer: 'Plateforme' },
+  { model: 'DIRECT', balance: '30,10 €', cost: '0,00 €', payer: 'Organisateurs' },
+] as const) {
+  test(`separates platform revenues from organizer funds and exports actual ${scenario.model} entries`, async ({
+    page,
+  }, info) => {
+    const space = await administrationFinance(scenario.model);
+    await login(page, space);
+    await page.goto(`/plateforme/finances?search=${space.slug}`);
+    const summary = page.locator('.administration-finance-summary');
+    await expect(
+      summary.getByText('Solde plateforme avant charges et impôts').locator('+ dd'),
+    ).toHaveText(scenario.balance);
+    await expect(summary.getByText('Frais de paiement enregistrés').locator('+ dd')).toHaveText(
+      scenario.cost,
+    );
+    const processingFee = page.locator('.administration-ledger-row').filter({
+      has: page.getByText('Frais de paiement', { exact: true }),
+    });
+    await expect(processingFee).toContainText(scenario.payer);
+    const csv = await page.request.get(`/api/plateforme/export?search=${space.slug}&format=csv`);
+    expect(csv.ok()).toBe(true);
+    const text = await csv.text();
+    expect(text).toContain('Commission plateforme');
+    expect(text).toContain('"150"');
+    expect(text).toContain('"-40"');
+    expect(text).toContain('"-70"');
+    const xlsx = await page.request.get(`/api/plateforme/export?search=${space.slug}&format=xlsx`);
+    expect(xlsx.ok()).toBe(true);
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(new Uint8Array(await xlsx.body()).buffer);
+    expect(workbook.getWorksheet('Journal')?.rowCount).toBe(6);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await noHorizontalOverflow(page);
+      await page.screenshot({ path: info.outputPath(`finance-${width}.png`), fullPage: true });
+    }
+  });
+}
 test('shows global usage from real bookings without exposing participant or organizer identities', async ({
   page,
 }, info) => {
