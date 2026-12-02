@@ -8,11 +8,11 @@ L’application reste en TEST : cette passe n’autorise pas les paiements réel
 
 | Étape | Réalisé et vérifié | Limite restante |
 | --- | --- | --- |
-| Billet et remboursement | Renvoi autonome par e-mail ; fermeture du navigateur puis récupération du même billet ; trois billets existants renvoyés depuis mtvc.be et livrés par Resend ; annulation organisateur et remboursement enregistré une fois dans le vrai worker local | Le prestataire de remboursement est contrôlé dans ce nouveau test local. Le nouvel essai intégré Stripe reste à faire. |
-| Abonnements, Connect, Tax | Traitement de `invoice.payment_failed` et `invoice.paid`, resynchronisation depuis Stripe, dédoublonnage, refus des factures d’un compte connecté ou d’un autre client ; journal des incidents d’abonnement | Connect externe, transferts, cycle SaaS complet et Tax ne sont pas déclarés validés chez Stripe. |
+| Billet et remboursement | Renvoi autonome ; essai privé Stripe avec retour au billet interrompu, confirmation e-mail livrée, billet/QR/PDF retrouvés sans compte ; annulation organisateur et remboursement fournisseur de 27,50 € rapproché | L’ordonnanceur financier général reste désactivé sur la recette. Voir le relevé privé Stripe du 2 décembre. |
+| Abonnements, Connect, Tax | Essais mensuel et annuel : activation, résiliation/réactivation, renouvellement, impayé et règlement ; factures annuelles comptabilisées une fois ; Tax technique activé avec prix final conservé | Connect externe et versements restent à tester ; Tax indique `not_collecting` tant que les inscriptions fiscales ne sont pas renseignées. |
 | Entreprise et facturation | Écrans existants vérifiés dans la suite navigateur ; brouillon/publication séparés ; emplacement Peppol conservé | Coordonnées, régime TVA et prestataire Peppol à choisir ; aucune identité fiscale inventée. |
 | Données et exploitation | Migrations 030 et 031 appliquées au schéma privé `booking` et empreintes vérifiées ; répétition de restauration locale réussie | Base de production propre, sauvegardes hébergées automatiques et stockage objet privé à raccorder avant ouverture. |
-| Surveillance | Alerte administrateur de TEST livrée ; journal enrichi ; contrôle HTTP horaire actif dans GitHub Actions et première exécution externe réussie | Le premier passage de l’ordonnanceur applicatif après ajout du journal reste à observer ; il est planifié à 05 h UTC. |
+| Surveillance | Alerte administrateur de TEST livrée ; journal enrichi ; contrôle HTTP horaire actif dans GitHub Actions ; passage applicatif du 2 décembre à 05:32 UTC enregistré `SUCCEEDED` | Fonctionnement financier général à activer et observer dans la future configuration réelle. |
 | Déploiement automatique | Vérifications CI conservées ; script de disponibilité réellement exécuté contre `mtvc.be` | Le projet Vercel existant n’est pas relié au dépôt Git. La liaison native doit être terminée dans ses paramètres Git. |
 
 ## Modifications de code
@@ -79,7 +79,7 @@ La file hébergée conserve 17 anciennes tâches de TEST (six confirmations, dix
 de médias et un remboursement à examiner issu de l’essai d’échec). Leur présence
 reste visible ; ces enregistrements ne sont pas des paiements de clients réels.
 
-## Stripe et blocage de l’essai privé
+## Stripe et reprise de l’essai privé
 
 Compte autorisé : **Mtvc, `acct_1UhvjBLlVTjMP5e9`, TEST uniquement**. Aucun appel de
 cette passe ne concerne Tsu ou le site de vêtements. Les cinq paiements et remboursements
@@ -89,16 +89,16 @@ Stripe Tax est actif avec une adresse de siège belge, mais aucune inscription f
 n’est enregistrée. Le régime TVA est en attente de confirmation. Ne pas créer une
 immatriculation ou prétendre qu’une taxe est collectée sans cette information.
 
-Les notifications Stripe de QA sont désactivées depuis la fin des essais précédents.
-La création d’une nouvelle clé d’automatisation Vercel a été refusée par le contrôle
-d’approbation automatique : il demande un accord actuel pour cet accès persistant aux
-déploiements protégés. La question est posée au propriétaire. Aucun contournement,
-aucune désactivation de protection et aucun nouveau paiement intégré en attente de cet accord.
+Le propriétaire a autorisé la création de la clé d’automatisation Vercel, puis sa
+transmission temporaire à Stripe pour les notifications privées. Les nouveaux essais,
+correctifs et limites sont détaillés dans le
+[relevé Stripe du 2 décembre](VALIDATION-STRIPE-MTVC-2026-12-02.md).
+La clôture retire les accès de QA ; elle n’active aucun paiement réel.
 
 ## À préparer avant les paiements réels
 
-1. Terminer l’essai privé Stripe : annulation depuis l’interface → remboursement
-   fournisseur, fermeture après paiement, cycle SaaS et Connect externe.
+1. Terminer le raccordement et l’essai Connect d’un organisateur externe, notamment
+   les comptes connectés, leurs paiements et versements.
 2. Confirmer le régime TVA, les obligations et inscriptions applicables, les paramètres
    Tax et les prix d’abonnement. Tester les calculs avec les données fiscales confirmées.
 3. Raccorder le stockage objet privé : le stockage PostgreSQL actuel est limité à la
