@@ -7,7 +7,7 @@ import { PlanCheckoutPreview } from './PlanCheckoutPreview';
 import { BILLING_PREVIEW } from '../../config/billing-preview';
 import { PortalForm } from './PortalForm';
 export function PlanCheckout({ organization }: { readonly organization: OrganizationSummary }) {
-  const enabled = paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] });
+  const enabled = paymentsEnabled();
   const disabled =
     organization.role !== MEMBER_ROLES.OWNER || Boolean(organization.access.suspendedAt);
   if (enabled && organization.access.complimentary)

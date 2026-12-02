@@ -7,6 +7,7 @@ import { StripeSubscriptionWebhook } from '../../src/adapters/payments/saas/webh
 import { organizationAccess } from '../../src/adapters/db/schema/saas';
 import { financialEntries } from '../../src/adapters/db/schema';
 import { required } from '../../src/adapters/db/transaction';
+import { SAAS } from '../../src/config/constants';
 const secret = 'whsec_local_invoice_state';
 async function fixture() {
   const owner = await portalFixture();
@@ -62,6 +63,25 @@ it('restores current subscription state when invoice.paid arrives without a subs
   required(await input.send('invoice.paid', 'evt_paid_invoice'));
   expect((await db.select().from(organizationAccess))[0]?.status).toBe('ACTIVE');
   expect(await db.select().from(financialEntries)).toHaveLength(1);
+});
+it('acknowledges concurrent paid invoice notifications after a brief lock and records revenue once', async () => {
+  const input = await fixture();
+  const client = await pool.connect();
+  const key = `billing:${input.organizationId}`;
+  await client.query('SELECT pg_advisory_lock(hashtextextended($1,0))', [key]);
+  const deliveries = Promise.all([
+    input.send('invoice.paid', 'evt_paid_one'),
+    input.send('invoice.paid', 'evt_paid_two'),
+  ]);
+  try {
+    await new Promise((resolve) => setTimeout(resolve, SAAS.WEBHOOK_LOCK_POLL_MS));
+  } finally {
+    await client.query('SELECT pg_advisory_unlock(hashtextextended($1,0))', [key]);
+    client.release();
+  }
+  expect((await deliveries).every((result) => result.ok)).toBe(true);
+  expect(await db.select().from(financialEntries)).toHaveLength(1);
+  expect((await pool.query('SELECT event_id FROM saas_billing_events')).rowCount).toBe(2);
 });
 it('does not apply connected-account subscription invoices to the platform subscription ledger', async () => {
   const input = await fixture();

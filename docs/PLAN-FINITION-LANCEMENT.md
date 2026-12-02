@@ -49,6 +49,10 @@ La présente demande sert à conserver ce plan ; elle ne lance pas ces opératio
   puis révoquée. Les notifications de QA ont été désactivées et les réglages
   Preview rétablis ; les réactiver correctement avant un nouveau paiement de TEST.
 - Raccorder les comptes et paramètres du prestataire retenu pour la production.
+- Essais privés complémentaires du 2 décembre : paiement sans retour au billet,
+  e-mails livrés, PDF, annulation/remboursement Stripe et cycles SaaS mensuel/annuel.
+  [Relevé et limites](VALIDATION-STRIPE-MTVC-2026-12-02.md) ; Tax reste sans collecte
+  tant que les inscriptions fiscales ne sont pas validées. Connect externe reste ouvert.
 - Sélectionner le prestataire réel par la configuration serveur ; conserver le
   simulateur uniquement dans les environnements de test.
 - Vérifier les notifications serveur du prestataire, les confirmations, les doubles

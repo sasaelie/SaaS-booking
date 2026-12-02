@@ -10,9 +10,7 @@ export function ActivityCreationAction({
   readonly organization: OrganizationSummary;
 }) {
   const active = !organization.access.suspendedAt;
-  const billingLabel = paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] })
-    ? PORTAL.BILLING_LINK
-    : STAGING.ACCESS_LINK;
+  const billingLabel = paymentsEnabled() ? PORTAL.BILLING_LINK : STAGING.ACCESS_LINK;
   const href = active
     ? `/app/${organization.id}/activites/nouvelle`
     : `/app/${organization.id}/abonnement`;
@@ -29,9 +27,7 @@ export function FirstActivityState({
   readonly organization: OrganizationSummary;
 }) {
   const active = !organization.access.suspendedAt;
-  const inactiveHint = paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] })
-    ? PORTAL.FIRST_ACTIVITY_ACCESS_HINT
-    : STAGING.ACCESS_HINT;
+  const inactiveHint = paymentsEnabled() ? PORTAL.FIRST_ACTIVITY_ACCESS_HINT : STAGING.ACCESS_HINT;
   const hint = organization.access.suspendedAt
     ? PORTAL.SUSPENDED_HINT
     : active

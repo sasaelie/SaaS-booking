@@ -68,8 +68,9 @@ simulation publique pour conclure que Resend a livré un message.
 
 ## 6. À terminer ensemble après ces essais
 
-- Paiement Stripe TEST privé avec fermeture de page, annulation/remboursement,
-  abonnement, Connect et Tax : selon les autorisations et informations encore attendues.
+- Les essais privés de paiement, billet, remboursement et abonnement sont consignés
+  dans le [relevé du 2 décembre](VALIDATION-STRIPE-MTVC-2026-12-02.md).
+  Connect externe et fiscalité applicable restent à finaliser ; ne pas activer les paiements réels pour ces essais.
 - Paramètres et coordonnées réels, stockage privé, sauvegardes hébergées et séparation des données.
 - Liaison Git/Vercel si elle n’est pas encore faite et contrôle d’un déploiement automatique.
 - Bascule commerciale uniquement après cette validation finale, dans une passe distincte.

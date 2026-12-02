@@ -59,7 +59,7 @@ function SubscriptionButton({
         organization.role !== MEMBER_ROLES.OWNER ||
         (operation === 'checkout' && Boolean(organization.access.suspendedAt))
       }
-      submitDisabled={!paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] })}
+      submitDisabled={!paymentsEnabled()}
       compact
     >
       <input type="hidden" name="operation" value={operation} />
@@ -84,7 +84,7 @@ function CancelRenewal({
           organizationId={organization.id}
           submitLabel={BILLING_UI.CANCEL}
           disabled={organization.role !== MEMBER_ROLES.OWNER}
-          submitDisabled={!paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] })}
+          submitDisabled={!paymentsEnabled()}
           compact
         >
           <input type="hidden" name="operation" value="cancel" />
