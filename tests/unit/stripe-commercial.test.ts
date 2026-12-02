@@ -122,3 +122,57 @@ it('refunds Liberty with transfer reversal and the application fee, on the platf
   );
   refund.mockRestore();
 });
+it('collects the Liberté commission from the embedded account, without raising the public price', async () => {
+  const create = vi.spyOn(stripe.checkout.sessions, 'create').mockResolvedValue({
+    id: 'cs_test',
+    url: 'https://checkout.stripe.com/test',
+    expires_at: Date.now() / 1000,
+  } as Stripe.Response<Stripe.Checkout.Session>);
+  try {
+    expect(
+      (
+        await adapter.initiatePayment({
+          ...input,
+          embeddedPayments: true,
+          amountCents: 2500,
+          commissionCents: 133,
+          chargeModel: 'DIRECT',
+        })
+      ).ok,
+    ).toBe(true);
+    const [params, options] = create.mock.calls[0] ?? [];
+    expect(options).toMatchObject({ stripeAccount: input.merchantAccountId });
+    expect(params?.payment_intent_data).toMatchObject({ application_fee_amount: 133 });
+    expect(params?.payment_intent_data).not.toHaveProperty('transfer_data');
+    expect(params).not.toHaveProperty('payment_method_types');
+    expect(params?.line_items?.[0]?.price_data?.unit_amount).toBe(2500);
+  } finally {
+    create.mockRestore();
+  }
+});
+it('returns the application fee on an embedded Liberté refund, without reversing a transfer', async () => {
+  const create = vi.spyOn(stripe.refunds, 'create').mockResolvedValue({
+    id: 're_test',
+    status: 'succeeded',
+    amount: 2500,
+    payment_intent: 'pi_test',
+  } as Stripe.Response<Stripe.Refund>);
+  try {
+    const result = await adapter.refundPayment({
+      paymentReference: 'pi_test',
+      amountCents: 2500,
+      commissionCents: 133,
+      merchantAccountId: 'acct_test',
+      chargeModel: 'DIRECT',
+      idempotencyKey: 'refund:pi_test',
+      reason: 'cancelled',
+    });
+    expect(result.ok).toBe(true);
+    const [params, options] = create.mock.calls[0] ?? [];
+    expect(params).toMatchObject({ refund_application_fee: true, amount: 2500 });
+    expect(params).not.toHaveProperty('reverse_transfer');
+    expect(options).toMatchObject({ stripeAccount: 'acct_test' });
+  } finally {
+    create.mockRestore();
+  }
+});

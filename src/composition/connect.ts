@@ -9,6 +9,7 @@ import Stripe from 'stripe';
 import { StripeConnectAdapter } from '../adapters/payments/stripe-connect.adapter';
 import { SAAS } from '../config/constants';
 import { paymentsEnabled } from '../config/staging';
+import { embeddedStripePublishableKey } from '../config/embedded-stripe';
 import { stripeLiveMode } from '../config/payment-security';
 export function connectGateway(app: Runtime) {
   const env = app.env;
@@ -21,6 +22,7 @@ export function connectGateway(app: Runtime) {
           }),
           clientId: env.STRIPE_CONNECT_CLIENT_ID,
           appUrl: env.NEXT_PUBLIC_APP_URL,
+          embeddedEnabled: Boolean(embeddedStripePublishableKey(env)),
         }
       : null;
   return new StripeConnectAdapter(app.db, settings);

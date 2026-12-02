@@ -30,6 +30,7 @@ export const ACCOUNTING = {
     'Versement bancaire',
     'État du versement',
     'Règle tarifaire',
+    'Frais Stripe à la charge de',
   ],
   JOURNAL_HEADERS: ['Date', 'Type d’écriture', 'Réservation', 'Devise', 'Montant (€)', 'Référence'],
   SUMMARY_LABELS: [
@@ -49,7 +50,7 @@ export const ACCOUNTING = {
     'La synthèse distingue les réservations des encaissements effectifs. Aucun paiement en attente n’est présenté comme reçu.',
     'Les montants sont en euros. Les formules se recalculent à l’ouverture dans Excel ou LibreOffice.',
     'Une valeur bancaire inconnue est indiquée En attente, jamais remplacée par un zéro fictif. Les totaux connus sont partiels tant que le rapprochement est incomplet.',
-    'Le net dû provient du rapprochement enregistré ; le net transféré est distinct. Ne soustrayez pas deux fois les frais Stripe déjà inclus dans la commission Liberté.',
+    'Le net dû tient déjà compte des frais de paiement à la charge de votre espace, selon la règle tarifaire enregistrée pour chaque réservation. Utilisez la colonne « Net dû association » pour connaître ce montant.',
     'Les remboursements figurent sur la réservation et dans le journal pour la traçabilité ; la synthèse ne les additionne qu’une fois.',
     'Le journal détaille les mouvements (paiements, remboursements, reports, abonnement). Les reports ne sont pas des recettes bancaires nouvelles.',
     'TVA non déterminée : En attente ; absence d’estimation. Les opérations historiques non rapprochées restent signalées.',

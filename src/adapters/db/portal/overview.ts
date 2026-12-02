@@ -1,3 +1,4 @@
+import { canCollectOnline } from '../../../core/domain/payment-configuration';
 import { canUsePro, effectivePaymentMode } from '../../../core/domain/commercial';
 import { dashboardCounts } from './dashboard-counts';
 import type { Executor } from '../transaction';
@@ -13,19 +14,16 @@ export async function portalOverview(db: Executor, actor: PortalActor, id: strin
   const counts = await dashboardCounts(db, id);
   const schedule = await workspaceSchedule(db, id, activities);
   if (!schedule.ok) return schedule;
+  const pro = canUsePro(organization.value.access, new Date());
   return ok({
     organization: organization.value,
     activities: activities.map((activity) => ({
       ...activity,
       reservationsOpen:
         !organization.value.access.suspendedAt &&
-        (canUsePro(organization.value.access, new Date()) ||
-          Boolean(organization.value.access.libertyActivityIds?.includes(activity.id))),
-      paymentMode: effectivePaymentMode(
-        activity.paymentMode,
-        activity.priceCents,
-        canUsePro(organization.value.access, new Date()),
-      ),
+        (pro || Boolean(organization.value.access.libertyActivityIds?.includes(activity.id))) &&
+        canCollectOnline(activity, pro, organization.value),
+      paymentMode: effectivePaymentMode(activity.paymentMode, activity.priceCents, pro),
     })),
     sessions: schedule.value,
     ...counts,

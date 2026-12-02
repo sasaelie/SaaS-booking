@@ -7,6 +7,7 @@ export interface AtomicSeatReservationInput {
   readonly requestHash: string;
 }
 export interface AtomicSeatReservationOutput {
+  readonly embeddedPayments?: boolean;
   readonly commissionCents?: number;
   readonly chargeModel?: import('../../config/commercial').ChargeModel;
   readonly bankInstructions: {

@@ -72,7 +72,7 @@ export class StripePaymentAdapter implements PaymentGatewayPort {
       input.expiresAt <= now
     )
       return failure(ERROR_CODES.VALIDATION_FAILED, 'Stripe', 'initiatePayment');
-    if (input.chargeModel === 'DESTINATION' && !input.merchantAccountId)
+    if ((input.chargeModel === 'DESTINATION' || input.commissionCents) && !input.merchantAccountId)
       return failure(ERROR_CODES.CONFIGURATION_ERROR, 'Stripe', 'destination-account');
     try {
       const session = await this.stripe.checkout.sessions.create(checkoutParameters(input, now), {

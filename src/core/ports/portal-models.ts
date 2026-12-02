@@ -22,6 +22,7 @@ export interface OrganizationSummary {
   readonly bankIban: string | null;
   readonly bankAccountName: string | null;
   readonly merchantAccountId: string | null;
+  readonly embeddedPayments: boolean;
   readonly stripeReady: boolean;
   readonly usesPlatformPayments: boolean;
   readonly primaryTextColor: string;

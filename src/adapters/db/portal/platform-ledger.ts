@@ -8,7 +8,7 @@ export const platformLedger = sql`
       WHEN e.source_key LIKE 'commission-refund:%' THEN 'COMMISSION_REFUND'
       WHEN e.source_key LIKE 'stripe-fee:%' THEN 'PROCESSING_FEE' ELSE e.kind END AS kind,
     CASE WHEN e.kind='SUBSCRIPTION' OR e.source_key LIKE 'commission-refund:%'
-      OR (e.source_key LIKE 'stripe-fee:%' AND b.commercial_plan='LIBERTE') THEN 'PLATFORM'
+      OR (e.source_key LIKE 'stripe-fee:%' AND b.charge_model='DESTINATION') THEN 'PLATFORM'
       WHEN e.kind IN ('VOUCHER_ISSUED','VOUCHER_USED') THEN 'CREDIT' ELSE 'ORGANIZER' END AS scope,
     CASE WHEN e.source_key LIKE 'commission-refund:%' THEN -e.amount_cents ELSE e.amount_cents END AS amount_cents,
     e.reference,e.created_at AS occurred_at

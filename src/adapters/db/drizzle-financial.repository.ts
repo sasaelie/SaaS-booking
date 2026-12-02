@@ -29,6 +29,7 @@ export class DrizzleFinancialRepository implements FinancialRepositoryPort {
         .select({
           commissionCents: sql<number>`COALESCE(sum(commission_cents-commission_refunded_cents) FILTER(WHERE status='RECONCILED' AND commercial_plan='LIBERTE'),0)::int`,
           stripeFeeCents: sql<number>`COALESCE(sum(stripe_fee_cents) FILTER(WHERE status='RECONCILED' AND commercial_plan='LIBERTE'),0)::int`,
+          platformPaidFeeCents: sql<number>`COALESCE(sum(stripe_fee_cents) FILTER(WHERE status='RECONCILED' AND commercial_plan='LIBERTE' AND charge_account_id IS NULL),0)::int`,
           pendingCount: sql<number>`count(*) FILTER(WHERE status='PENDING')::int`,
           reconciledCount: sql<number>`count(*) FILTER(WHERE status='RECONCILED')::int`,
         })
@@ -36,13 +37,14 @@ export class DrizzleFinancialRepository implements FinancialRepositoryPort {
         .where(and(eq(financialPayments.organizationId, id), sql`paid_at>=${since}`));
       const value = totals ?? {
         commissionCents: 0,
+        platformPaidFeeCents: 0,
         stripeFeeCents: 0,
         pendingCount: 0,
         reconciledCount: 0,
       };
       return ok<FinancialSummary>({
         ...value,
-        avoidableCents: value.commissionCents - value.stripeFeeCents,
+        avoidableCents: value.commissionCents - value.platformPaidFeeCents,
       });
     });
   }

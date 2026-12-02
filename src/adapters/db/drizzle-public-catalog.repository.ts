@@ -1,3 +1,4 @@
+import { canCollectOnline } from '../../core/domain/payment-configuration';
 import type { Executor } from './transaction';
 import { and, eq, asc } from 'drizzle-orm';
 import type { PublicCatalogPort } from '../../core/ports/public-catalog.port';
@@ -16,18 +17,7 @@ export class DrizzlePublicCatalogRepository implements PublicCatalogPort {
       const organization = await findOrganization(tx, slug);
       if (!organization) return failure(ERROR_CODES.NOT_FOUND, 'Catalog', 'find');
       const state = await initializeCommercialSelection(tx, organization.id);
-      const list = await tx
-        .select({
-          id: activities.id,
-          name: activities.name,
-          description: activities.description,
-          priceCents: activities.priceCents,
-          currency: activities.currency,
-          audiencePolicy: activities.audiencePolicy,
-        })
-        .from(activities)
-        .where(and(eq(activities.organizationId, organization.id), eq(activities.isActive, true)))
-        .orderBy(asc(activities.name));
+      const list = await publishedActivities(tx, organization.id);
       return ok({
         organizationId: organization.id,
         name: organization.name,
@@ -40,10 +30,16 @@ export class DrizzlePublicCatalogRepository implements PublicCatalogPort {
         storyLayout: organization.branding?.storyLayout ?? null,
         hasLogo: Boolean(organization.branding?.logoStorageKey),
         showPlatformSignature: !state.pro,
-        activities: list.map((activity) => ({
+        activities: list.map(({ paymentMode, ...activity }) => ({
           ...activity,
           reservationsOpen:
-            !state.access.suspendedAt && (state.pro || state.selected.includes(activity.id)),
+            !state.access.suspendedAt &&
+            (state.pro || state.selected.includes(activity.id)) &&
+            canCollectOnline(
+              { paymentMode, priceCents: activity.priceCents },
+              state.pro,
+              organization,
+            ),
         })),
       });
     });
@@ -55,6 +51,9 @@ async function findOrganization(tx: Executor, slug: string) {
     .select({
       id: organizations.id,
       socialLinks: organizations.socialLinks,
+      stripeReady: organizations.stripeReady,
+      merchantAccountId: organizations.merchantAccountId,
+      usesPlatformPayments: organizations.usesPlatformPayments,
       name: organizations.name,
       slug: organizations.slug,
       branding: organizationBranding,
@@ -63,4 +62,20 @@ async function findOrganization(tx: Executor, slug: string) {
     .leftJoin(organizationBranding, eq(organizationBranding.organizationId, organizations.id))
     .where(eq(organizations.slug, slug));
   return organization;
+}
+
+function publishedActivities(tx: Executor, organizationId: string) {
+  return tx
+    .select({
+      id: activities.id,
+      name: activities.name,
+      description: activities.description,
+      priceCents: activities.priceCents,
+      paymentMode: activities.paymentMode,
+      currency: activities.currency,
+      audiencePolicy: activities.audiencePolicy,
+    })
+    .from(activities)
+    .where(and(eq(activities.organizationId, organizationId), eq(activities.isActive, true)))
+    .orderBy(asc(activities.name));
 }

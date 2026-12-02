@@ -17,7 +17,7 @@ export const MARKETING_FAQ = [
   {
     question: 'Comment fonctionnent les frais en Liberté ?',
     answer:
-      'Vous ne payez pas d’abonnement. Sur une réservation payée de 30 €, les frais Liberté sont de 1,50 € : votre organisation reçoit 28,50 €, hors coûts exceptionnels éventuels. Le participant paie toujours les 30 € affichés. Aucune commission n’est appliquée à une réservation gratuite.',
+      'Avec Liberté, vous payez une commission uniquement sur les réservations payantes. Pour un cours affiché à 30 €, le participant paie 30 € et la commission de plateforme est de 1,50 €. Avec les paiements intégrés, Stripe déduit aussi ses frais de traitement des 28,50 € restants. Ces frais dépendent du moyen de paiement.',
   },
   {
     question: 'Studio Pro supprime-t-il tous les frais de paiement ?',

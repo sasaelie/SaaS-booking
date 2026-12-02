@@ -14,15 +14,25 @@ export function SettingsNavigation({ organizationId }: { readonly organizationId
           ['/reglages#paiements', UI.PAYMENTS],
           ['/abonnement', UI.PLAN],
         ] as const
-      ).map(([suffix, label]) => (
-        <Link
-          key={suffix}
-          href={root + suffix}
-          aria-current={!suffix?.includes('#') && path === root + suffix ? 'page' : undefined}
-        >
-          {label}
-        </Link>
-      ))}
+      ).map(([suffix, label]) =>
+        suffix.startsWith('/reglages') ? (
+          <a
+            key={suffix}
+            href={root + suffix}
+            aria-current={path === root + suffix ? 'page' : undefined}
+          >
+            {label}
+          </a>
+        ) : (
+          <Link
+            key={suffix}
+            href={root + suffix}
+            aria-current={!suffix?.includes('#') && path === root + suffix ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        ),
+      )}
     </nav>
   );
 }

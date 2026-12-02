@@ -1,3 +1,4 @@
+import { feePayer } from '../../core/domain/stripe-fee-payer';
 import { eq, asc } from 'drizzle-orm';
 import type { Executor } from './transaction';
 import { financialPayments, financialEntries } from './schema';
@@ -44,6 +45,7 @@ const header = [
   'net_transfere_centimes',
   'etat_versement',
   'commission_restituee_centimes',
+  'frais_stripe_a_la_charge_de',
 ];
 
 function paymentRow(p: typeof financialPayments.$inferSelect) {
@@ -69,6 +71,7 @@ function paymentRow(p: typeof financialPayments.$inferSelect) {
     p.transferredCents,
     p.payoutStatus,
     p.commissionRefundedCents,
+    feePayer(p),
   ];
 }
 
@@ -95,5 +98,6 @@ function entryRow(entry: typeof financialEntries.$inferSelect) {
     null,
     null,
     null,
+    '',
   ];
 }

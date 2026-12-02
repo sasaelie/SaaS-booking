@@ -1,3 +1,4 @@
+import { feePayer } from '../../core/domain/stripe-fee-payer';
 import type { AccountingPayment, AccountingEntry } from '../../core/ports/accounting.port';
 import { ACCOUNTING as A } from '../../config/accounting';
 import { MONEY } from '../../config/constants';
@@ -28,6 +29,7 @@ export function paymentCells(p: AccountingPayment) {
     p.payoutId ?? '',
     p.payoutStatus ?? '',
     p.pricingVersion,
+    feePayer(p),
   ];
 }
 export function entryCells(e: AccountingEntry) {

@@ -44,3 +44,18 @@ it('keeps approved external HTTPS embedding without enabling HTTP framing in a h
     'http://127.0.0.1:*',
   );
 });
+it('limits Stripe Connect framing to organizer settings', () => {
+  for (const [path, enabled] of [
+    ['/app/organization/reglages', true],
+    ['/app/organization/reglages/', true],
+    ['/org/reglages', false],
+    ['/embed/reglages', false],
+    ['/app/organization/activites', false],
+  ] as const) {
+    const policy = contentSecurityPolicy('nonce', path, 'https://app.example', false);
+    expect(
+      policy.includes("frame-src 'self' https://connect-js.stripe.com https://js.stripe.com"),
+    ).toBe(enabled);
+    expect(policy).toContain("'strict-dynamic'");
+  }
+});

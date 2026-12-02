@@ -24,6 +24,7 @@ export function SubscriptionPanel({
       <div>
         <PlanCards
           organizationId={organization.id}
+          historicalFeesIncluded={Boolean(organization.merchantAccountId && !organization.embeddedPayments)}
           current={active ? 'pro' : 'liberte'}
           selected={selected}
         />

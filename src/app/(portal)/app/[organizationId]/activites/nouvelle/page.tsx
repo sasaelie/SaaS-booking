@@ -1,3 +1,4 @@
+import { PaymentActivationNote } from '../../../../../_portal/activity/PaymentActivationNote';
 import { canUsePro } from '../../../../../../core/domain/commercial';
 import { ACTIVITY_UI } from '../../../../../../config/constants';
 import { loadWorkspace, type WorkspacePageProps } from '../../../../../_portal/load-workspace';
@@ -11,6 +12,9 @@ export default async function Page({ params }: WorkspacePageProps) {
   return (
     <>
       <PortalHeading title={ACTIVITY_UI.TITLE} description={ACTIVITY_UI.INTRO} />
+      {!result.value.organization.stripeReady ? (
+        <PaymentActivationNote organizationId={organizationId} />
+      ) : null}
       <CreateActivityForm
         organizationId={organizationId}
         pro={canUsePro(result.value.organization.access, new Date())}

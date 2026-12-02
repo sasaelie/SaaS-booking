@@ -44,6 +44,7 @@ export class StripeFinancialWebhook {
     const event = verified.value;
     if (REFUND_EVENTS.TYPES.some((type) => type === event.type))
       return receiveRefundFailure(this.db, this.stripe, event);
+    if (event.type === 'application_fee.refunded' && !event.account) return this.feeRefund(event);
     if (event.type === 'payout.paid' && event.account)
       return this.payout(event.account, event.data.object.id);
     if (event.type === 'charge.updated' || event.type === 'charge.refunded')
@@ -51,6 +52,31 @@ export class StripeFinancialWebhook {
     if (event.type === 'charge.dispute.created' || event.type === 'charge.dispute.closed')
       return this.dispute(event);
     return ok(undefined);
+  }
+  private feeRefund(event: Stripe.ApplicationFeeRefundedEvent) {
+    const { account, charge } = event.data.object;
+    const accountId = typeof account === 'string' ? account : account.id;
+    const chargeId = typeof charge === 'string' ? charge : charge.id;
+    return atomic(this.db, 'FinancialWebhook', async (tx) => {
+      const [payment] = await tx
+        .select()
+        .from(financialPayments)
+        .where(
+          and(
+            eq(financialPayments.chargeAccountId, accountId),
+            eq(financialPayments.chargeId, chargeId),
+          ),
+        );
+      if (payment)
+        await enqueue(
+          tx,
+          payment.organizationId,
+          JOB_TYPES.FINANCIAL_RECONCILE,
+          `stripe-financial:${event.id}`,
+          { bookingId: payment.bookingId },
+        );
+      return ok(undefined);
+    });
   }
   private charge(event: Stripe.Event) {
     const parsed = ChargeSchema.safeParse(event.data.object);

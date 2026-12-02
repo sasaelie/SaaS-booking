@@ -42,7 +42,7 @@ test('shows both offers clearly on mobile and enforces Pro routes for a Liberty 
   await expect(page.getByRole('heading', { name: 'Liberté', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Studio Pro', exact: true })).toBeVisible();
   await expect(
-    page.getByText('3,5 % + 0,45 € par réservation payée, sans plafond.', { exact: true }),
+    page.locator('.commercial-plan-card').first().getByText(/3,5 % \+ 0,45 €.+Stripe sont aussi à votre charge/),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Votre comparaison sur les 30 derniers jours' }),

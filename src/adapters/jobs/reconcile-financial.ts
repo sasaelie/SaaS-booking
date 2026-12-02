@@ -75,12 +75,11 @@ function reconciledValues(booking: typeof bookings.$inferSelect, value: Reconcil
     refundedCents: value.refundedCents,
     commissionRefundedCents: value.commissionRefundedCents ?? 0,
     organizationNetCents:
-      booking.commercialPlan === 'LIBERTE'
-        ? value.amountCents -
-          value.refundedCents -
-          booking.commissionCents +
-          (value.commissionRefundedCents ?? 0)
-        : value.amountCents - value.refundedCents - value.stripeFeeCents,
+      value.amountCents -
+      value.refundedCents -
+      booking.commissionCents +
+      (value.commissionRefundedCents ?? 0) -
+      (booking.chargeModel === 'DIRECT' ? value.stripeFeeCents : 0),
     chargeId: value.chargeId,
     balanceTransactionId: value.balanceTransactionId,
     transferId: value.transferId,

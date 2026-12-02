@@ -27,6 +27,7 @@ export const organizations = pgTable('organizations', {
   timezone: text('timezone').notNull().default(DEFAULTS.TIMEZONE),
   primaryTextColor: text('primary_text_color').notNull().default(DEFAULTS.TEXT_COLOR),
   merchantAccountId: text('merchant_account_id'),
+  embeddedPayments: boolean('embedded_payments').notNull().default(false),
   stripeReady: boolean('stripe_ready').notNull().default(false),
   usesPlatformPayments: boolean('uses_platform_payments').notNull().default(false),
   bankIban: text('bank_iban'),

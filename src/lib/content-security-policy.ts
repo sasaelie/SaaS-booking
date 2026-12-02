@@ -6,7 +6,10 @@ export function contentSecurityPolicy(
   development: boolean,
   publicBookingUrl?: string,
 ) {
-  const scripts = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''}`;
+  const stripeFrames = /^\/app\/[^/]+\/reglages\/?$/u.test(path)
+    ? ' https://connect-js.stripe.com https://js.stripe.com'
+    : '';
+  const scripts = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${stripeFrames}${development ? " 'unsafe-eval'" : ''}`;
   return [
     "default-src 'self'",
     scripts,
@@ -15,7 +18,7 @@ export function contentSecurityPolicy(
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     `connect-src 'self'${development ? ' ws: wss:' : ''}`,
-    `frame-src ${frameSources(path, publicBookingUrl)}`,
+    `frame-src ${frameSources(path, publicBookingUrl)}${stripeFrames}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",

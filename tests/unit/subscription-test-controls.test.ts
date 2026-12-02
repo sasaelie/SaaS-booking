@@ -34,6 +34,7 @@ const organization: OrganizationSummary = {
   merchantAccountId: null,
   stripeReady: false,
   usesPlatformPayments: false,
+  embeddedPayments: false,
   primaryTextColor: 'inherit',
   autoDeleteBankProof: true,
   organizerHue: null,

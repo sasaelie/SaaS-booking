@@ -1,6 +1,7 @@
 import type { PaymentMode } from '../../config/constants';
 import type { Result } from '../../lib/result';
 export interface InitiatePaymentInput {
+  readonly embeddedPayments?: boolean;
   readonly commissionCents?: number;
   readonly chargeModel?: import('../../config/commercial').ChargeModel;
   readonly organizationId: string;
@@ -32,6 +33,7 @@ export interface ParsedWebhookPaymentEvent {
   readonly merchantAccountId: string | null;
 }
 export interface RefundPaymentInput {
+  readonly commissionCents?: number;
   readonly firstAttemptAt?: string;
   readonly refundId?: string;
   readonly chargeModel?: import('../../config/commercial').ChargeModel;

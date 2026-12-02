@@ -6,7 +6,7 @@ export async function platformFinance(db: Executor) {
     .select({
       bookingVolumeCents: sql<number>`COALESCE(sum(public_amount_cents-refunded_cents) FILTER(WHERE paid_at IS NOT NULL),0)::int`,
       commissionGrossCents: sql<number>`COALESCE(sum(commission_cents-commission_refunded_cents) FILTER(WHERE paid_at IS NOT NULL AND commercial_plan='LIBERTE' AND status='RECONCILED'),0)::int`,
-      stripeFeeCents: sql<number>`COALESCE(sum(stripe_fee_cents) FILTER(WHERE paid_at IS NOT NULL AND commercial_plan='LIBERTE' AND status='RECONCILED'),0)::int`,
+      stripeFeeCents: sql<number>`COALESCE(sum(stripe_fee_cents) FILTER(WHERE charge_account_id IS NULL AND paid_at IS NOT NULL AND commercial_plan='LIBERTE' AND status='RECONCILED'),0)::int`,
       pendingCount: sql<number>`count(*) FILTER(WHERE paid_at IS NOT NULL AND status='PENDING')::int`,
     })
     .from(financialPayments);

@@ -12,7 +12,7 @@ export async function GET(request: Request): Promise<Response> {
     code: query.get('code'),
   });
   const path = result.ok
-    ? `/app/${result.value.organizationId}/parametres?stripe=retour`
+    ? `/app/${result.value.organizationId}/reglages?stripe=retour#paiements`
     : '/app?stripe=erreur';
   return Response.redirect(new URL(path, app.value.env.NEXT_PUBLIC_APP_URL), HTTP_STATUS.SEE_OTHER);
 }

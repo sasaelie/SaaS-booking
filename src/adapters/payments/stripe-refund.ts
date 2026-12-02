@@ -29,8 +29,9 @@ export async function refundStripePayment(
             payment_intent: input.paymentReference,
             amount: input.amountCents,
             reason: 'requested_by_customer',
-            ...(input.chargeModel === 'DESTINATION'
-              ? { reverse_transfer: true, refund_application_fee: true }
+            ...(input.chargeModel === 'DESTINATION' ? { reverse_transfer: true } : {}),
+            ...(input.chargeModel === 'DESTINATION' || input.commissionCents
+              ? { refund_application_fee: true }
               : {}),
           },
           { ...options, idempotencyKey: input.idempotencyKey },

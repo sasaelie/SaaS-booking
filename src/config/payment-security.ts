@@ -10,6 +10,7 @@ interface ProductionConfiguration {
   readonly BETTER_AUTH_SECRET?: string;
   readonly STRIPE_SECRET_KEY?: string;
   readonly STRIPE_WEBHOOK_SECRET?: string;
+  readonly STRIPE_PUBLISHABLE_KEY?: string;
   readonly STRIPE_CONNECT_CLIENT_ID?: string;
   readonly STRIPE_CONNECT_WEBHOOK_SECRET?: string;
   readonly STRIPE_PRO_MONTHLY_PRICE_ID?: string;
@@ -38,7 +39,16 @@ function validateLiveStripe(env: ProductionConfiguration, context: z.RefinementC
     issue(context, 'STRIPE_SECRET_KEY', 'Production payments require live credentials');
   if (!env.STRIPE_WEBHOOK_SECRET)
     issue(context, 'STRIPE_WEBHOOK_SECRET', 'Production payments require a payment webhook secret');
-  if (env.STRIPE_CONNECT_CLIENT_ID && !env.STRIPE_CONNECT_WEBHOOK_SECRET)
+  if (env.STRIPE_PUBLISHABLE_KEY && !env.STRIPE_PUBLISHABLE_KEY.startsWith('pk_live_'))
+    issue(
+      context,
+      'STRIPE_PUBLISHABLE_KEY',
+      'Production onboarding requires a live publishable key',
+    );
+  if (
+    (env.STRIPE_CONNECT_CLIENT_ID || env.STRIPE_PUBLISHABLE_KEY) &&
+    !env.STRIPE_CONNECT_WEBHOOK_SECRET
+  )
     issue(context, 'STRIPE_CONNECT_WEBHOOK_SECRET', 'Connect requires its webhook secret');
   if (env.STRIPE_PRO_MONTHLY_PRICE_ID && !env.STRIPE_SAAS_WEBHOOK_SECRET)
     issue(context, 'STRIPE_SAAS_WEBHOOK_SECRET', 'Subscriptions require their webhook secret');

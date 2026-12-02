@@ -45,7 +45,7 @@ Le script affiche le chemin de l’activité de démonstration. Cette activité 
 
 ## Espaces SaaS
 
-L’application comprend une console organisateur et une console du propriétaire de la plateforme. Chaque espace démarre en **Liberté : 0 EUR par mois, commission absorbée de 3,5 % + 0,45 EUR par réservation payée, deux activités ouvertes**. **Studio Pro : 29 EUR par mois ou 260 EUR par an**, sans commission de plateforme ; les frais Stripe réels restent dus. Une résiliation conserve Pro jusqu’à l’échéance, puis les nouvelles réservations suivent Liberté. Les dossiers engagés et leurs délais sont conservés. Les anciens comptes de test à 19,99 EUR restent identifiés comme historiques.
+L’application comprend une console organisateur et une console du propriétaire de la plateforme. Chaque espace démarre en **Liberté : 0 EUR par mois, commission de plateforme de 3,5 % + 0,45 EUR par réservation payée et frais Stripe à la charge de l’organisateur avec les paiements intégrés, deux activités ouvertes**. **Studio Pro : 29 EUR par mois ou 260 EUR par an**, sans commission de plateforme ; les frais Stripe réels restent dus. Une résiliation conserve Pro jusqu’à l’échéance, puis les nouvelles réservations suivent Liberté. Les dossiers engagés et leurs délais sont conservés. Les anciens comptes de test à 19,99 EUR restent identifiés comme historiques.
 
 - `/inscription`, `/connexion` : compte avec vérification e-mail et récupération du mot de passe.
 - `/app` : organisations, événements ponctuels ou récurrents, inscriptions, virements, remboursements, paramètres et abonnement.

@@ -7,6 +7,7 @@ import type { AppError, Result } from '../../lib/result';
 import type { PausePeriodRule, PersistedSession, TimeSlotRule } from '../domain/session-types';
 
 export interface ActivityWithScheduleConfig extends EventDetails {
+  readonly embeddedPayments?: boolean;
   readonly paymentReady?: boolean;
   readonly commercialPlan?: import('../../config/commercial').CommercialPlan;
   readonly showPlatformSignature?: boolean;

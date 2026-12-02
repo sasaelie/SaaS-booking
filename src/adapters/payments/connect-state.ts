@@ -1,4 +1,5 @@
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import { organizations } from '../db/schema';
 import { randomBytes, createHash } from 'node:crypto';
 import type { DrizzlePgDb } from '../db/client';
 import { atomic, rows } from '../db/transaction';
@@ -10,9 +11,27 @@ import { failure } from '../../lib/errors';
 function hash(value: string) {
   return createHash('sha256').update(value).digest('hex');
 }
-export function createConnectState(db: DrizzlePgDb, actor: PortalActor, id: string) {
+export function createConnectState(
+  db: DrizzlePgDb,
+  actor: PortalActor,
+  id: string,
+  reconnectOnly = false,
+) {
   return atomic(db, 'Connect', async (tx) => {
     await requireMembership(tx, actor, id, true);
+    if (reconnectOnly) {
+      const [legacy] = await tx
+        .select({
+          account: organizations.merchantAccountId,
+          embedded: organizations.embeddedPayments,
+          platform: organizations.usesPlatformPayments,
+        })
+        .from(organizations)
+        .where(eq(organizations.id, id))
+        .for('share');
+      if (!legacy?.account || legacy.embedded || legacy.platform)
+        return failure(ERROR_CODES.CONFLICT, 'Connect', 'existingAccountRequired');
+    }
     const token = randomBytes(SAAS.OAUTH_STATE_BYTES).toString('base64url');
     await tx.execute(
       sql`DELETE FROM stripe_connect_states WHERE organization_id=${id} AND user_id=${actor.id}`,

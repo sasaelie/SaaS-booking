@@ -18,6 +18,7 @@ function payment(extra: Partial<AccountingPayment> = {}): AccountingPayment {
     commercialPlan: 'LIBERTE',
     currency: 'EUR',
     pricingVersion: 'v1',
+    chargeAccountId: null,
     publicAmountCents: 3000,
     commissionCents: 150,
     commissionRefundedCents: 0,

@@ -18,6 +18,7 @@ export const COMMERCIAL = {
   ARCHIVE_YEARS: 10,
   RETENTION_BATCH_SIZE: 100,
   RULE_VERSION: 'liberte-pro-2026-11-11',
+  EMBEDDED_RULE_VERSION: 'liberte-pro-embedded-2026-12-02',
   DIRECT: 'DIRECT',
   DESTINATION: 'DESTINATION',
 } as const;
@@ -29,12 +30,14 @@ export const PLAN_UI = {
   LIBERTE: 'Liberté',
   PRO: 'Studio Pro',
   LIBERTE_PRICE: '0 € par mois',
-  COMMISSION: '3,5 % + 0,45 € par réservation payée, sans plafond.',
+  COMMISSION: 'Commission de plateforme de 3,5 % + 0,45 € par réservation payée.',
+  EMBEDDED_FEES: 'Les frais de paiement Stripe sont aussi à votre charge.',
+  HISTORICAL_FEES: 'Votre commission inclut les frais de traitement Stripe.',
   ABSORBED: 'Ces frais sont déduits du prix affiché. Aucun supplément pour vos participants.',
   LIBERTE_FEATURES: [
     '2 activités ouvertes aux réservations',
     'Séances illimitées',
-    'Carte et Bancontact',
+    'Carte, avec Bancontact selon disponibilité',
     'Signature de la plateforme visible',
   ],
   PRO_FEATURES: [
@@ -54,7 +57,7 @@ export const PLAN_UI = {
   AVOIDABLE: 'Part évitable avec Pro, avant autres charges et taxes',
   PENDING: 'Paiements en attente de rapprochement',
   COUNTER_NOTE:
-    'Calcul sur les transactions rapprochées uniquement ; les frais Stripe restent dus en Pro.',
+    'Le calcul porte sur les paiements rapprochés. Les frais Stripe restent dus en Pro.',
   EXPORT: 'Télécharger l’export comptable',
   EXPORT_NOTE:
     'Classeur Excel : synthèse, réservations et journal. Totaux à zéro si vide ; frais bancaires inconnus signalés « En attente ».',

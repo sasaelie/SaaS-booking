@@ -6,7 +6,7 @@ export const PLAN_SELECTION = {
   SELECT: 'Choisir cette formule',
   CURRENT: 'Votre formule actuelle',
   CHOSEN: 'Formule sélectionnée',
-  LIBERTE_SUMMARY: '2 activités réservables · Carte et Bancontact',
+  LIBERTE_SUMMARY: '2 activités réservables · Paiement en ligne',
   PRO_SUMMARY: 'Activités illimitées · Virements et outils Pro',
   COMPARE: 'Comparer les fonctionnalités',
   PRICE_MONTH: 'par mois',
