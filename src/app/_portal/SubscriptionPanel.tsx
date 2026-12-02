@@ -37,9 +37,7 @@ export function SubscriptionPanel({
           <p className="portal-notice">{UI.OWNER_ONLY}</p>
         ) : null}
         <SubscriptionHistory organization={organization} active={active} />
-        {!paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] }) ? (
-          <p className="portal-notice">{STAGING.SUBSCRIPTION_NOTE}</p>
-        ) : null}
+        {!paymentsEnabled() ? <p className="portal-notice">{STAGING.SUBSCRIPTION_NOTE}</p> : null}
         <SubscriptionActions organization={organization} selected={selected} />
       </section>
     </div>
