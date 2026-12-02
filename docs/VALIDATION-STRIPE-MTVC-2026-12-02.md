@@ -149,6 +149,11 @@ Activer le compte de test, réserver le cours, vérifier le prix et la commissio
 recevoir le billet, annuler, vérifier le remboursement et rapprocher le versement
 de test avec les écritures de l’administration.
 
+Le cours fictif a été archivé et la session organisateur déconnectée. Les accès
+anonyme et par l’ancien lien de partage ont tous deux renvoyé vers la connexion
+Vercel après révocation. Les réglages généraux de recette ont été rétablis.
+Le domaine public est resté sur sa version de test avec les débits réels désactivés.
+
 [Activation Stripe Connect](https://dashboard.stripe.com/connect) ·
 [Notifications des comptes connectés](https://docs.stripe.com/connect/webhooks) ·
 [Correctifs de la PR #48](https://github.com/sasaelie/SaaS-booking/pull/48)
