@@ -10,7 +10,8 @@ export function ConnectSettings({
   readonly operator: boolean;
 }) {
   const owner = organization.role === MEMBER_ROLES.OWNER;
-  if (!paymentsEnabled({ PAYMENTS_ENABLED: process.env['PAYMENTS_ENABLED'] }))
+  const connectConfigured = Boolean(process.env['STRIPE_CONNECT_CLIENT_ID']);
+  if (!paymentsEnabled())
     return (
       <section className="portal-panel">
         <h2>{SETTINGS_UI.STRIPE}</h2>
@@ -21,6 +22,7 @@ export function ConnectSettings({
     <section className="portal-panel">
       <h2>{SETTINGS_UI.STRIPE}</h2>
       <p className="portal-muted">{SETTINGS_UI.STRIPE_HINT}</p>
+      {!connectConfigured ? <p className="portal-notice">{STAGING.CONNECT_NOTE}</p> : null}
       {organization.stripeReady ? (
         <p className="portal-badge">{SETTINGS_UI.STRIPE_CONNECTED}</p>
       ) : organization.merchantAccountId ? (
@@ -30,7 +32,7 @@ export function ConnectSettings({
         action="connect-stripe"
         organizationId={organization.id}
         submitLabel={SETTINGS_UI.STRIPE_CONNECT}
-        disabled={!owner}
+        disabled={!owner || !connectConfigured}
         compact
       />
       {operator && owner ? <OwnAccountSettings organizationId={organization.id} /> : null}

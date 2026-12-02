@@ -46,14 +46,11 @@ function errorLabel(code: string | null) {
 }
 function operationStatus(entry: PlatformOperation) {
   return {
-    tone:
-      entry.attempts || entry.lastError === M.RETRY_STOP_ERROR
-        ? ('red' as const)
-        : ('orange' as const),
+    tone: entry.attempts || entry.lastError ? ('red' as const) : ('orange' as const),
     label:
       entry.lastError === M.RETRY_STOP_ERROR
         ? M.REVIEW_LABEL
-        : entry.attempts
+        : entry.attempts || entry.lastError
           ? ADMIN.RETRY
           : ADMIN.PENDING,
   };

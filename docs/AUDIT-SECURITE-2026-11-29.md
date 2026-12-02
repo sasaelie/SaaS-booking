@@ -83,7 +83,7 @@ Ces limites encadrent la fréquence par compte ; elles ne constituent pas un pla
 ## Vérifications opérationnelles restantes
 
 - Administrateur hébergé : un compte recensé, aucune protection multifacteur activée. Les trois méthodes et les codes de secours sont testés ; l’utilisateur doit effectuer son enrôlement sur son appareil. Aucun facteur n’est créé à sa place et aucun accès n’est verrouillé automatiquement.
-- Paiements : application toujours en TEST, paiements réels désactivés. Le dernier relevé Stripe de l’environnement Tsu ne contenait aucun webhook enregistré. La configuration et le parcours fournisseur avant ouverture commerciale restent distincts des tests locaux de signatures/événements.
+- Paiements : application toujours en TEST, paiements réels désactivés. Rectification du 1er décembre 2026 : le relevé Stripe précédent concernait Tsu, dédié au site de vêtements du propriétaire et hors périmètre de MTVC ; il ne valide aucune configuration de MTVC. Identifier le bon compte avant toute nouvelle opération fournisseur. Les tests locaux de signatures/événements restent distincts du raccordement réel.
 - E-mails : domaine d’envoi et chaîne de délivrabilité réelle encore à raccorder ; aucun e-mail envoyé dans cet audit. Les notifications de réservation sont testées avec adaptateurs contrôlés, pas présentées comme livrées en production.
 - Sauvegardes : aucune restauration isolée de sauvegarde hébergée ni mesure de reprise démontrée par cette passe. Un résultat positif des tests SQL ne remplace pas cette preuve.
 - Hébergement : pas de test de saturation ni de manipulation des protections/coûts Vercel pendant cette passe.

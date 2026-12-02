@@ -36,6 +36,7 @@ import { RecordedPaymentUseCase } from '../core/use-cases/portal/recorded-paymen
 import { DrizzleRecordedPaymentRepository } from '../adapters/db/drizzle-recorded-payment.repository';
 import { DrizzleSessionEditRepository } from '../adapters/db/drizzle-session-edit.repository';
 import { SessionEditUseCase } from '../core/use-cases/portal/session-edit.use-case';
+import { platformMonitoring } from './monitoring';
 export function portal(headers: Headers) {
   const app = runtime();
   if (!app.ok) return app;
@@ -48,6 +49,7 @@ export function portal(headers: Headers) {
   return ok({
     ...recordedPayments(app.value, identity, repository),
     security: administratorSecurity(app.value, auth.value, identity, headers),
+    monitoring: platformMonitoring(app.value, identity),
     ...platformReports(app.value, identity),
     financial: new FinancialUseCase(
       identity,

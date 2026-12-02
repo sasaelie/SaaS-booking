@@ -110,7 +110,12 @@ export class DrizzleJobRunner implements JobRunnerPort {
   async runBatch(
     options?: JobBatchOptions,
   ): Promise<Result<{ readonly completed: number; readonly deferred: number }>> {
-    const scheduled = await scheduleReminders(this.db, new Date(), options?.createdSince);
+    const scheduled = await scheduleReminders(
+      this.db,
+      new Date(),
+      options?.createdSince,
+      options?.organizationId,
+    );
     if (!scheduled.ok) return scheduled;
     return this.drain(JOB_RULES.BATCH_SIZE, options);
   }

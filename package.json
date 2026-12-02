@@ -22,7 +22,8 @@
     "test:e2e": "playwright test",
     "test:summary": "node --import tsx scripts/test-summary.ts",
     "check:security": "node --import tsx scripts/check-security-advisories.ts",
-    "check:runtime-traces": "node --import tsx scripts/check-runtime-traces.ts"
+    "check:runtime-traces": "node --import tsx scripts/check-runtime-traces.ts",
+    "check:operations": "node --import tsx scripts/check-operations.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1164.0",
@@ -69,7 +70,7 @@
   "type": "module",
   "overrides": {
     "cross-spawn": "7.1.0",
-    "minimatch": "11.0.5",
+    "minimatch": "11.0.8",
     "exceljs": {
       "uuid": "11.1.1"
     }

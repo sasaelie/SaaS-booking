@@ -3,6 +3,7 @@ import { rows, type Transaction } from '../transaction';
 import { platformLedger, ledgerWhere } from './platform-ledger';
 import { platformSearch } from './platform-filters';
 import { PLATFORM_REPORTING } from '../../../config/platform-reporting';
+import { REFUND_EVENTS } from '../../../config/refunds';
 import type { PlatformReportInput } from '../../../core/validation/platform-reporting';
 import type {
   PlatformLedgerRow,
@@ -19,7 +20,7 @@ export async function financeSummary(tx: Transaction, input: PlatformReportInput
     COALESCE(sum(l.amount_cents) FILTER(WHERE l.kind='PROCESSING_FEE' AND l.scope='PLATFORM'),0)::float8 AS "feeCents",
     COALESCE(sum(l.amount_cents) FILTER(WHERE l.kind='COST'),0)::float8 AS "costCents",
     COALESCE(sum(l.amount_cents) FILTER(WHERE l.scope='PLATFORM'),0)::float8 AS "balanceCents",
-    COALESCE(sum(l.amount_cents) FILTER(WHERE l.scope='ORGANIZER' AND l.kind IN ('PAYMENT','REFUND')),0)::float8 AS "organizerCents"
+    COALESCE(sum(l.amount_cents) FILTER(WHERE l.scope='ORGANIZER' AND l.kind IN ('PAYMENT','REFUND',${REFUND_EVENTS.REVERSAL_KIND})),0)::float8 AS "organizerCents"
     FROM (${platformLedger}) l JOIN organizations ON organizations.id=l.organization_id WHERE ${ledgerWhere(input)}`,
   );
   return (
