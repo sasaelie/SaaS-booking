@@ -135,8 +135,8 @@ Le billet et le remboursement de 27,50 € vérifiés plus haut concernent le pa
 payé sur le compte de la plateforme. L’encaissement, la commission, le
 remboursement et le versement d’un organisateur externe restent à éprouver.
 
-Avant le prochain essai, le propriétaire doit ouvrir Connect sur le compte
-**Mtvc** en mode test et compléter les étapes que Stripe lui présente.
+À ce stade, le compte **Mtvc** devait encore ouvrir Connect en mode test.
+Le nouvel essai ci-dessous confirme que cette étape est terminée.
 Il faut également contrôler la source des notifications. À la relecture chez
 Stripe, les destinations de test créées pour les essais indiquaient `@self`
 malgré la demande de recevoir les événements des comptes connectés.
@@ -157,3 +157,25 @@ Le domaine public est resté sur sa version de test avec les débits réels dés
 [Activation Stripe Connect](https://dashboard.stripe.com/connect) ·
 [Notifications des comptes connectés](https://docs.stripe.com/connect/webhooks) ·
 [Correctifs de la PR #48](https://github.com/sasaelie/SaaS-booking/pull/48)
+
+### Après activation de Connect sur MTVC
+
+Le 2 décembre à 23 h 52 UTC, l’aperçu privé du correctif `89c5c32` a été essayé
+sur le compte Stripe MTVC se terminant par `P5e9`. Un nouvel organisateur
+a obtenu un compte de paiement et une session d’inscription depuis ses réglages.
+Le formulaire Stripe intégré est apparu en français sur mobile. Son bouton
+« Ajouter des informations » a ouvert la page sécurisée Stripe qui demande
+l’adresse e-mail du représentant de l’organisateur en mode test.
+
+Le premier organisateur, dont la tentative précédait l’activation de Connect,
+recevait encore le refus initial. L’application consigne maintenant un refus
+explicite de création par une plateforme inactive. Le clic suivant présente une
+nouvelle demande à Stripe. Après une réponse réseau incertaine, l’application
+réutilise la même demande pour éviter de créer deux comptes. Sur l’aperçu
+corrigé, le premier organisateur a lui aussi obtenu le formulaire. Stripe
+répertorie deux comptes distincts pour les deux organisations d’essai.
+
+TypeScript, ESLint, 419 tests unitaires et 244 tests PostgreSQL ont réussi.
+Les deux comptes d’essai attendent la fin de leur inscription. La commission,
+le remboursement, les notifications signées du compte organisateur et le
+versement direct restent à vérifier avec un compte habilité en mode test.
