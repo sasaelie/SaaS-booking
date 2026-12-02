@@ -10,6 +10,7 @@ import { organizations } from '../db/schema';
 import { platformAudit } from '../db/schema/saas';
 import { requireMembership } from '../db/portal/authorization';
 import { embeddedAccountStatus } from './connect-status';
+import { callEmbeddedStripe } from './connect-diagnostics';
 
 async function lockedOrganization(tx: Transaction, actor: PortalActor, id: string) {
   await requireMembership(tx, actor, id, true);
@@ -35,23 +36,27 @@ async function provisionAccount(tx: Transaction, stripe: Stripe, id: string, act
   // A new key after a completed connection prevents reusing a revoked account.
   // Let Stripe collect the legal country, business, bank details and agreement.
   // Stable parameters also allow a retry after a provider response is lost.
-  const account = await stripe.accounts.create(
-    {
-      controller: {
-        fees: { payer: 'account' },
-        losses: { payments: 'stripe' },
-        requirement_collection: 'stripe',
-        stripe_dashboard: { type: 'full' },
+  const account = await callEmbeddedStripe('provisionAccount', () =>
+    stripe.accounts.create(
+      {
+        controller: {
+          fees: { payer: 'account' },
+          losses: { payments: 'stripe' },
+          requirement_collection: 'stripe',
+          stripe_dashboard: { type: 'full' },
+        },
+        metadata: { mtvc_embedded_organization_id: id },
       },
-      metadata: { mtvc_embedded_organization_id: id },
-    },
-    { idempotencyKey: `mtvc-embedded-account:${id}:${previous?.id ?? 'initial'}` },
+      { idempotencyKey: `mtvc-embedded-account:${id}:${previous?.id ?? 'initial'}` },
+    ),
   );
-  if (!account.id) throw new Error('Stripe account missing');
+  if (!account.ok) return account;
+  const accountId = account.value.id;
+  if (!accountId) return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'accountId');
   await tx
     .update(organizations)
     .set({
-      merchantAccountId: account.id,
+      merchantAccountId: accountId,
       embeddedPayments: true,
       stripeReady: false,
     })
@@ -59,7 +64,7 @@ async function provisionAccount(tx: Transaction, stripe: Stripe, id: string, act
   await tx
     .insert(platformAudit)
     .values({ organizationId: id, actorUserId: actorId, action: 'STRIPE_CONNECTED' });
-  return account.id;
+  return ok(accountId);
 }
 
 export async function createEmbeddedSession(
@@ -73,24 +78,19 @@ export async function createEmbeddedSession(
     if (!org || org.platform || (org.accountId && !org.embedded))
       return failure(ERROR_CODES.CONFLICT, 'Connect', 'embeddedSession');
     if (org.accountId) return ok(org.accountId);
-    try {
-      return ok(await provisionAccount(tx, stripe, id, actor.id));
-    } catch {
-      return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'provisionAccount');
-    }
+    return provisionAccount(tx, stripe, id, actor.id);
   });
   if (!account.ok) return account;
-  try {
-    const session = await stripe.accountSessions.create({
+  const session = await callEmbeddedStripe('embeddedSession', () =>
+    stripe.accountSessions.create({
       account: account.value,
       components: { account_onboarding: { enabled: true } },
-    });
-    if (!session.client_secret || session.account !== account.value)
-      return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'embeddedSession');
-    return ok({ clientSecret: session.client_secret });
-  } catch {
+    }),
+  );
+  if (!session.ok) return session;
+  if (!session.value.client_secret || session.value.account !== account.value)
     return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'embeddedSession');
-  }
+  return ok({ clientSecret: session.value.client_secret });
 }
 
 export function refreshEmbeddedAccount(
@@ -103,18 +103,18 @@ export function refreshEmbeddedAccount(
     const org = await lockedOrganization(tx, actor, id);
     if (!org || !org.embedded || !org.accountId || org.platform)
       return failure(ERROR_CODES.CONFLICT, 'Connect', 'refreshEmbedded');
-    try {
-      const account = await stripe.accounts.retrieve(org.accountId);
-      if (account.id !== org.accountId)
-        return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'accountId');
-      const status = embeddedAccountStatus(account);
-      await tx
-        .update(organizations)
-        .set({ stripeReady: status.ready })
-        .where(eq(organizations.id, id));
-      return ok(status);
-    } catch {
-      return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'refreshEmbedded');
-    }
+    const accountId = org.accountId;
+    const account = await callEmbeddedStripe('refreshEmbedded', () =>
+      stripe.accounts.retrieve(accountId),
+    );
+    if (!account.ok) return account;
+    if (account.value.id !== accountId)
+      return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'accountId');
+    const status = embeddedAccountStatus(account.value);
+    await tx
+      .update(organizations)
+      .set({ stripeReady: status.ready })
+      .where(eq(organizations.id, id));
+    return ok(status);
   });
 }
