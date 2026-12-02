@@ -58,6 +58,7 @@ async function failureAndRecovery(context: TestBilling) {
   }
 }
 async function run(context: TestBilling) {
+  evidence('start', { action: context.action, subscriptionId: context.subscriptionId });
   if (context.action === 'cycle') {
     await renewal(context);
     await failureAndRecovery(context);
@@ -71,7 +72,17 @@ async function run(context: TestBilling) {
     evidence('cleanup', { clockId: context.clockId, deleted: true });
   }
 }
-void withTestBilling(run).catch(() => {
+void withTestBilling(run).catch((error: unknown) => {
+  const details = typeof error === 'object' && error !== null ? error : {};
+  const code =
+    'code' in details &&
+    typeof details.code === 'string' &&
+    /^[A-Z_a-z0-9]{1,60}$/u.test(details.code)
+      ? details.code
+      : 'unknown';
+  const name =
+    error instanceof Error && /^[A-Z_a-z0-9]{1,60}$/u.test(error.name) ? error.name : 'unknown';
+  console.error(JSON.stringify({ privateStripeTest: { stage: 'failed', name, code } }));
   console.error('Scoped Stripe TEST subscription validation failed. No credentials displayed.');
   process.exitCode = 1;
 });

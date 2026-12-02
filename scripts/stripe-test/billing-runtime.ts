@@ -21,6 +21,7 @@ async function validated(pool: ReturnType<typeof createDatabase>['pool'], stripe
     process.argv.slice(2),
   );
   assert.equal((await stripe.accounts.retrieve(null)).id, accountId, 'Unexpected TEST account');
+  evidence('account-verified', { accountId });
   const result = await pool.query<{ stripe_subscription_id: string | null }>(
     `SELECT a.stripe_subscription_id FROM organization_access a JOIN organizations o ON o.id=a.organization_id
      WHERE o.id=$1 AND o.slug=$2 AND a.stripe_customer_id=$3 AND a.complimentary=false`,
@@ -36,6 +37,7 @@ async function validated(pool: ReturnType<typeof createDatabase>['pool'], stripe
     'Unexpected customer organization',
   );
   assert(customer.metadata['qa_run']?.startsWith(QA.RUN_PREFIX), 'QA metadata required');
+  evidence('customer-verified', { customerId, clockId });
   const clock = await stripe.testHelpers.testClocks.retrieve(clockId);
   assert(!clock.livemode && clock.name?.endsWith(slug.slice(-8)), 'Unexpected clock');
   const subscriptionId = result.rows[0]?.stripe_subscription_id;

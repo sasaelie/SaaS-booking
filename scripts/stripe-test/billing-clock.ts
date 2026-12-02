@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import { STRIPE_TEST_VALIDATION as QA } from '../../src/config/stripe-test-validation';
 import { type TestBilling, waitFor, storedStatus, evidence } from './billing-runtime';
 export async function advance(context: TestBilling, frozenTime: number) {
+  evidence('clock-advance', { clockId: context.clockId, frozenTime });
   await context.stripe.testHelpers.testClocks.advance(context.clockId, { frozen_time: frozenTime });
   await waitFor(async () => {
     const clock = await context.stripe.testHelpers.testClocks.retrieve(context.clockId);
