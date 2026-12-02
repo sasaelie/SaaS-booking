@@ -96,7 +96,7 @@ export const MONITORING_COUNT_RULES = [
     key: 'failedFinancial',
     title: 'Rapprochement des paiements',
     label: 'rapprochement(s) à vérifier',
-    href: '/plateforme/operations?type=FINANCIAL_RECONCILE&status=RETRY',
+    href: '/plateforme/operations?status=RETRY',
     level: 'critical',
   },
   {
