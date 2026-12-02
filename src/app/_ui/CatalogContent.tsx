@@ -14,6 +14,7 @@ import { PortalEmpty } from '../_portal/PortalEmpty';
 import { formatMoney } from './format-money';
 import { StoryCanvas } from './StoryCanvas';
 import { CATALOG_LAYOUT } from '../../config/catalog-layout';
+import { TICKET_RECOVERY } from '../../config/ticket-recovery';
 export function CatalogContent({
   data,
   simulationId,
@@ -36,6 +37,17 @@ export function CatalogContent({
       <PortalHeading title={SHARE_UI.CATALOG_TITLE} />
       {!data.activities.length ? <PortalEmpty title={SHARE_UI.CATALOG_EMPTY} /> : null}
       <CatalogActivities data={data} simulationId={simulationId} embedded={embedded} />
+      {!simulationId ? (
+        <p className="portal-muted">
+          <a
+            href={`${TICKET_RECOVERY.PATH}?organisation=${encodeURIComponent(data.slug)}`}
+            target={embedded ? '_blank' : undefined}
+            rel={embedded ? 'noopener noreferrer' : undefined}
+          >
+            {TICKET_RECOVERY.TITLE}
+          </a>
+        </p>
+      ) : null}
       {data.showPlatformSignature ? <PlatformSignature /> : null}
     </div>
   );

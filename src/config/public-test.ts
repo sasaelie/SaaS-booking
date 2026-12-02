@@ -44,7 +44,15 @@ export function publicTestPath(path: string, settings: Settings) {
     /^\/api\/(?:self-service(?:\/context)?|voucher-quote|participant\/(?:exchange|test\/(?:context|cancel)))$/.test(
       path,
     ) ||
-    ['/connexion', '/manage', '/widget.js', '/favicon.ico', '/robots.txt'].includes(path) ||
+    [
+      '/connexion',
+      '/manage',
+      '/retrouver-mon-billet',
+      '/api/participant/resend-ticket',
+      '/widget.js',
+      '/favicon.ico',
+      '/robots.txt',
+    ].includes(path) ||
     /^\/(?:_next\/(?:static|image)|fonts|images)\//.test(path)
   );
 }
@@ -69,6 +77,7 @@ const PUBLIC_TEST_RESERVED = [
   'conditions',
   'faq',
   'contact',
+  'retrouver-mon-billet',
 ];
 
 export function publicTestCatalogSlug(path: string) {

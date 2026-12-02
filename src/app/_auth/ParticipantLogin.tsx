@@ -6,6 +6,7 @@ import { PARTICIPANT_UI as UI, UI_MESSAGES, PARTICIPANT } from '../../config/con
 import { exchangeParticipantCode } from '../manage/participant-exchange';
 import type { PlanIntent } from '../../core/validation/plan-selection';
 import { AuthTabs } from './AuthTabs';
+import { TICKET_RECOVERY } from '../../config/ticket-recovery';
 export function ParticipantLogin({
   plan,
   participantOnly = false,
@@ -39,6 +40,7 @@ export function ParticipantLogin({
           </button>
           {form.message ? <p role="alert">{form.message}</p> : null}
         </form>
+        <Link href={TICKET_RECOVERY.PATH}>{TICKET_RECOVERY.TITLE}</Link>
       </section>
     </main>
   );

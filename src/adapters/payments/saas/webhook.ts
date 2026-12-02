@@ -1,5 +1,8 @@
 import { recordSubscriptionInvoice } from './invoice';
 import { recordSubscriptionRefund } from './refund';
+import type Stripe from 'stripe';
+import { invoiceBillingEvent } from './invoice-event';
+import { STRIPE_BILLING } from '../../../config/stripe-billing';
 import type { Pool } from 'pg';
 import { sql } from 'drizzle-orm';
 import type { SubscriptionWebhookPort } from '../../../core/ports/subscription-webhook.port';
@@ -14,7 +17,12 @@ import { subscriptionValues } from './sync';
 import { syncValues } from './sync-values';
 import { acceptedPrices, type BillingSettings } from './context';
 import { verifyStripeEvent } from '../stripe-webhook';
-async function applyEvent(db: DrizzlePgDb, event: BillingEvent, settings: BillingSettings) {
+async function applyEvent(
+  db: DrizzlePgDb,
+  event: BillingEvent,
+  settings: BillingSettings,
+  eventType?: string,
+) {
   const existing = await rows(
     db,
     sql`SELECT event_id FROM saas_billing_events WHERE event_id=${event.eventId}`,
@@ -26,7 +34,7 @@ async function applyEvent(db: DrizzlePgDb, event: BillingEvent, settings: Billin
   return atomic(db, 'SubscriptionWebhook', async (tx) => {
     required(await syncValues(tx, event.organizationId, values.value));
     await tx.execute(
-      sql`INSERT INTO saas_billing_events(event_id,organization_id) VALUES(${event.eventId},${event.organizationId}) ON CONFLICT DO NOTHING`,
+      sql`INSERT INTO saas_billing_events(event_id,organization_id,event_type) VALUES(${event.eventId},${event.organizationId},${eventType ?? null}) ON CONFLICT DO NOTHING`,
     );
     return ok(undefined);
   });
@@ -51,12 +59,9 @@ export class StripeSubscriptionWebhook implements SubscriptionWebhookPort {
     );
     if (!verified.ok) return verified;
     const event = verified.value;
-    if (event.type === 'invoice.paid') {
-      const invoice = event.data.object;
-      return billingLock(this.pool, invoice.id, (db) =>
-        recordSubscriptionInvoice(db, invoice, settings),
-      );
-    }
+    if (event.account) return ok(undefined);
+    if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed')
+      return this.handleInvoice(event, settings);
     if (event.type === 'charge.refunded' && !event.account) {
       const charge = event.data.object;
       return billingLock(this.pool, charge.id, (db) =>
@@ -69,5 +74,28 @@ export class StripeSubscriptionWebhook implements SubscriptionWebhookPort {
     return payment
       ? billingLock(this.pool, payment.organizationId, (db) => applyEvent(db, payment, settings))
       : ok(undefined);
+  }
+  private async handleInvoice(
+    event: Stripe.InvoicePaidEvent | Stripe.InvoicePaymentFailedEvent,
+    settings: BillingSettings,
+  ): Promise<Result<void>> {
+    const mapped = await invoiceBillingEvent(event.data.object, event.id, settings);
+    if (!mapped.ok) return mapped;
+    const payment = mapped.value;
+    if (!payment) return ok(undefined);
+    return billingLock(this.pool, payment.organizationId, async (db) => {
+      if (event.type === 'invoice.paid') {
+        const recorded = await recordSubscriptionInvoice(db, event.data.object, settings);
+        if (!recorded.ok) return recorded;
+      }
+      return applyEvent(
+        db,
+        payment,
+        settings,
+        event.type === 'invoice.payment_failed'
+          ? STRIPE_BILLING.PAYMENT_FAILED
+          : STRIPE_BILLING.INVOICE_PAID,
+      );
+    });
   }
 }

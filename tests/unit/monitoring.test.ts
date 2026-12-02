@@ -15,6 +15,7 @@ const empty: MonitoringSnapshot = {
   overdue: 0,
   inconsistentPayments: 0,
   failedAlerts: 0,
+  pastDueSubscriptions: 0,
 };
 it('does not present a scheduler with no observed run as healthy', () => {
   expect(monitoringChecks(empty, config, now)[0]?.level).toBe('warning');

@@ -1,5 +1,7 @@
 # Surveillance de l’application — 2 décembre 2026
 
+> Actualisation du 2 décembre 2026 : voir [le compte rendu de préparation](PREPARATION-LANCEMENT-2026-12-02.md). Les états et nombres ci-dessous décrivent leur passe historique. La PR #43 est fusionnée et mtvc.be héberge désormais cette base en TEST.
+
 ## Accès et navigation
 
 Administration → Suivi → Surveillance, puis « E-mails de l’application » pour les

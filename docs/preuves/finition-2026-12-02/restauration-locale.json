@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-02T02:02:13.098Z",
+  "source": "local synthetic booking_test",
+  "target": "booking_restore_test_1796176930717",
+  "tables": 44,
+  "rows": 303,
+  "identicalFingerprints": true,
+  "invariants": {
+    "constraints": 237,
+    "triggers": 12,
+    "rls_tables": 44
+  },
+  "issuedInvoiceImmutability": true,
+  "foreignKeysEnforced": true,
+  "archivePrivate": true,
+  "productionBackupValidated": false,
+  "note": "Local rehearsal only. No hosted data exported or restored. Application grants must be provisioned separately after a real restore."
+}

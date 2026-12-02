@@ -14,7 +14,7 @@ export function billingEvent(event: Stripe.Event): Result<BillingEvent | null> {
     if (session.mode !== 'subscription') return ok(null);
     const id =
       typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
-    return parsed(event.id, session.metadata?.['organization_id'], id);
+    return parseBillingEvent(event.id, session.metadata?.['organization_id'], id);
   }
   if (
     event.type === 'customer.subscription.created' ||
@@ -22,11 +22,11 @@ export function billingEvent(event: Stripe.Event): Result<BillingEvent | null> {
     event.type === 'customer.subscription.deleted'
   ) {
     const subscription = event.data.object;
-    return parsed(event.id, subscription.metadata['organization_id'], subscription.id);
+    return parseBillingEvent(event.id, subscription.metadata['organization_id'], subscription.id);
   }
   return ok(null);
 }
-function parsed(
+export function parseBillingEvent(
   eventId: string,
   organizationId: string | undefined,
   subscriptionId: string | undefined,

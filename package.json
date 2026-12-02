@@ -23,7 +23,8 @@
     "test:summary": "node --import tsx scripts/test-summary.ts",
     "check:security": "node --import tsx scripts/check-security-advisories.ts",
     "check:runtime-traces": "node --import tsx scripts/check-runtime-traces.ts",
-    "check:operations": "node --import tsx scripts/check-operations.ts"
+    "check:operations": "node --import tsx scripts/check-operations.ts",
+    "check:availability": "node --import tsx scripts/check-public-availability.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1164.0",

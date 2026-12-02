@@ -27,7 +27,7 @@ export class NotifyPlatformAnomaliesUseCase {
       if (!claimed.value) return ok(undefined);
       const sent = await this.mail.send({
         to: settings.email,
-        subject: M.SUBJECT,
+        subject: this.config.mailMode === 'test' ? M.TEST_SUBJECT : M.SUBJECT,
         idempotencyKey: key,
         text: [
           ...critical

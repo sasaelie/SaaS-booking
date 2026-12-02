@@ -7,6 +7,7 @@ import { ERROR_CODES } from '../../src/config/constants';
 function setup() {
   const send = vi.fn().mockResolvedValue(ok({ completed: 1, deferred: 0 }));
   const runner: JobRunnerPort = {
+    runTicketRecovery: vi.fn(),
     runConfirmation: send,
     runCancellationBatch: vi.fn(),
     runBatch: vi.fn(),
