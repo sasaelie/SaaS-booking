@@ -101,5 +101,21 @@ Les captures emploient des données fictives de volume et d’erreur ; leurs com
 ne décrivent pas l’état réel de la plateforme hébergée. Aucun paiement réel activé.
 La fusion et l’ouverture commerciale restent soumises à la validation du propriétaire.
 
+## Revue visuelle avant fusion
+
+Le 2 décembre, 32 pages ont été parcourues à 320, 390, 768 et 1440 px :
+administration, organisateur, catalogue, réservation et pages publiques.
+Les captures mobile et ordinateur ont été inspectées ; les 128 contrôles de largeur
+n’ont détecté aucun débordement horizontal ni erreur JavaScript.
+Les états vides du journal, les alertes dépliées, le détail d’une séance avec son
+horaire, les formulaires de compte et le parcours participant jusqu’au billet ont
+été vérifiés séparément. Les données restent fictives, dans PostgreSQL local.
+
+Une correction CSS rétablit le marqueur natif d’ouverture des réglages d’alerte,
+masqué par `display: flex`. Ouverture et fermeture au clavier vérifiées ; aucun
+changement du fonctionnement métier. Compilation et vérification du code relancées.
+La revue des captures utilise Chromium ; elle ne remplace pas un essai sur téléphone
+Xiaomi ou iPhone physique. Aucun défaut visuel bloquant constaté sur ce périmètre.
+
 Référence de conception :
 https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html

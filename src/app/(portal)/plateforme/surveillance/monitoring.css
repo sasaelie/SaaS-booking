@@ -65,8 +65,7 @@
 .monitoring-settings > summary {
   cursor: pointer;
   min-height: 44px;
-  display: flex;
-  align-items: center;
+  padding-block: 12px;
 }
 .monitoring-settings .portal-form {
   max-width: 640px;
