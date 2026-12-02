@@ -8,11 +8,11 @@ L’application reste en TEST : cette passe n’autorise pas les paiements réel
 
 | Étape | Réalisé et vérifié | Limite restante |
 | --- | --- | --- |
-| Billet et remboursement | Renvoi autonome par e-mail ; fermeture du navigateur puis récupération du même billet ; annulation organisateur et remboursement enregistré une fois dans le vrai worker local | Le prestataire de remboursement est contrôlé dans ce nouveau test local. Le nouvel essai intégré Stripe reste à faire. |
+| Billet et remboursement | Renvoi autonome par e-mail ; fermeture du navigateur puis récupération du même billet ; trois billets existants renvoyés depuis mtvc.be et livrés par Resend ; annulation organisateur et remboursement enregistré une fois dans le vrai worker local | Le prestataire de remboursement est contrôlé dans ce nouveau test local. Le nouvel essai intégré Stripe reste à faire. |
 | Abonnements, Connect, Tax | Traitement de `invoice.payment_failed` et `invoice.paid`, resynchronisation depuis Stripe, dédoublonnage, refus des factures d’un compte connecté ou d’un autre client ; journal des incidents d’abonnement | Connect externe, transferts, cycle SaaS complet et Tax ne sont pas déclarés validés chez Stripe. |
 | Entreprise et facturation | Écrans existants vérifiés dans la suite navigateur ; brouillon/publication séparés ; emplacement Peppol conservé | Coordonnées, régime TVA et prestataire Peppol à choisir ; aucune identité fiscale inventée. |
 | Données et exploitation | Migrations 030 et 031 appliquées au schéma privé `booking` et empreintes vérifiées ; répétition de restauration locale réussie | Base de production propre, sauvegardes hébergées automatiques et stockage objet privé à raccorder avant ouverture. |
-| Surveillance | Alertes activées vers le compte administrateur vérifié ; journal enrichi ; contrôle HTTP externe préparé dans GitHub Actions | Livraison d’une alerte à confirmer par le service d’e-mail ; workflow horaire actif seulement après fusion sur la branche principale. |
+| Surveillance | Alerte administrateur de TEST livrée ; journal enrichi ; contrôle HTTP horaire actif dans GitHub Actions et première exécution externe réussie | Le premier passage de l’ordonnanceur applicatif après ajout du journal reste à observer ; il est planifié à 05 h UTC. |
 | Déploiement automatique | Vérifications CI conservées ; script de disponibilité réellement exécuté contre `mtvc.be` | Le projet Vercel existant n’est pas relié au dépôt Git. La liaison native doit être terminée dans ses paramètres Git. |
 
 ## Modifications de code
@@ -33,6 +33,9 @@ L’application reste en TEST : cette passe n’autorise pas les paiements réel
   propose pas un formulaire qui prétendrait envoyer un billet fictif.
 - Les fiches organisateur affichent désormais l’état du remboursement avec les couleurs
   déjà validées. Aucun nouveau menu ou bouton d’administration n’a été ajouté.
+- Le nom de lien `retrouver-mon-billet` est réservé pour empêcher la publication
+  d’une organisation à l’adresse de cette page de l’application. Aucun conflit existant
+  n’a été trouvé dans la base hébergée lors de la vérification.
 - Les factures d’abonnement rapprochent le client de la facture, celui de l’abonnement
   Stripe et l’organisation enregistrée avant de modifier l’accès. Un événement payé ne
   réactive pas arbitrairement un abonnement : son état actuel est relu chez Stripe.
@@ -44,9 +47,20 @@ L’application reste en TEST : cette passe n’autorise pas les paiements réel
 - TypeScript, ESLint et 338 tests unitaires : réussis.
 - PostgreSQL local : 229 tests d’intégration réussis, dont treize nouveaux cas sur les
   factures d’abonnement, le journal et la récupération des billets.
-- Trois nouveaux parcours Chromium : réussis. Fermeture après confirmation, récupération
-  du même billet, absence de fuite pour une adresse inconnue et remboursement unique.
-- Compilation Next.js : réussie. Suite navigateur complète et CI suivies dans le relevé final.
+- GitHub Actions sur `88b794a` : 338 tests unitaires, 229 tests PostgreSQL,
+  232 parcours Chromium, 26 parcours Firefox/WebKit et 6 essais du TEST public réussis,
+  soit 831 exécutions. Compilation Next.js et contrôle des 88 manifestes réussis.
+- Les trois nouveaux parcours couvrent la fermeture après confirmation, la récupération
+  du même billet, l’absence de fuite pour une adresse inconnue et le remboursement unique.
+- Après fusion de la PR #45, 16 affichages en ligne contrôlés entre 320 et 1 440 px :
+  aucune erreur JavaScript ni débordement constaté. Le formulaire public a déclenché
+  trois renvois dans la bonne organisation ; les trois e-mails sont livrés chez Resend.
+- Une alerte administrateur de TEST a été livrée. Aucun nouveau paiement créé pour
+  ces renvois. Le contrôle externe GitHub `Public availability` a réussi (run 46797803587).
+- Journaux Vercel : aucune entrée `error`/`fatal` sur le déploiement vérifié
+  `dpl_CBqqpx2unCTdRFZVzYQRWM8J73hK` entre 02:34 et 02:49 UTC. Ce constat est limité
+  à cette fenêtre et ne remplace pas une observation en exploitation.
+- Les 131 références locales de 83 documents de suivi ont été contrôlées sans lien manquant.
 - Dépendances : contrôle `check:security` sans avis non revu à cette date.
 - Restauration locale : 44 tables, 303 lignes, empreintes identiques, 237 contraintes,
   12 déclencheurs, RLS sur 44 tables ; factures émises immuables et clés étrangères vérifiées.
@@ -58,7 +72,12 @@ L’application reste en TEST : cette passe n’autorise pas les paiements réel
 
 Les erreurs `UNAUTHORIZED`, `RATE_LIMITED` et les erreurs fournisseur injectées sont
 attendues dans leurs tests négatifs. Les essais locaux n’utilisent aucune clé Stripe réelle
-et ne prouvent pas la livraison d’un e-mail par Resend.
+et ne prouvent pas, seuls, la livraison d’un e-mail par Resend. Cette livraison a été
+contrôlée séparément sur les envois hébergés indiqués ci-dessus.
+
+La file hébergée conserve 17 anciennes tâches de TEST (six confirmations, dix purges
+de médias et un remboursement à examiner issu de l’essai d’échec). Leur présence
+reste visible ; ces enregistrements ne sont pas des paiements de clients réels.
 
 ## Stripe et blocage de l’essai privé
 

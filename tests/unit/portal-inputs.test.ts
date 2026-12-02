@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { CreateOrganizationSchema } from '../../src/core/validation/portal-organization';
 import { CreateActivitySchema } from '../../src/core/validation/portal-activity';
 it('rejects reserved public URLs and unknown timezones before persistence', () => {
-  for (const slug of ['admin', 'apercu-site']) {
+  for (const slug of ['admin', 'apercu-site', 'retrouver-mon-billet']) {
     expect(
       CreateOrganizationSchema.safeParse({
         name: 'Club',
