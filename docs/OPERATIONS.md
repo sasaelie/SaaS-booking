@@ -27,6 +27,18 @@ Un ordonnanceur appelle `POST /api/jobs` avec `Authorization: Bearer <CRON_SECRE
 
 Surveiller le nombre et l’ancienneté des tâches en attente, les tentatives, les remboursements manuels et les erreurs de configuration. Les logs masquent les entrées utilisateur et les messages bruts des prestataires.
 
+### Cadence et ouverture des traitements financiers
+
+La cadence actuellement déclarée dans `vercel.json` est quotidienne à 05:00 UTC. Pour ouvrir les traitements financiers (`JOBS_MODE=all`), la cible est un appel authentifié toutes les cinq minutes, sur une offre d’hébergement ou un ordonnanceur qui supporte cette fréquence. Par exemple, un remboursement demandé à 06:00 après le passage quotidien pourrait attendre 23 heures avant sa première tentative : la confirmation du paiement par webhook n’exécute pas à elle seule la file des remboursements.
+
+Avant l’ouverture, configurer puis vérifier cette cadence, l’authentification par `CRON_SECRET`, un passage financier réussi et le traitement d’un paiement/remboursement de TEST jusqu’au rapprochement. Contrôler aussi les tâches disponibles en retard et la capacité des lots à vider la file ; un passage récent ne garantit pas que toutes les tâches sont terminées. La cadence active et les réglages Vercel restent une étape d’exploitation distincte de ces contrôles.
+
+### Fraîcheur, disponibilité et alertes
+
+Le contrôle `WORKER` utilise le dernier passage enregistré : silence de plus d’une heure en mode `all`, ou de plus de trente heures en mode `notifications`, au niveau critique. Un passage échoué reste critique immédiatement, un passage en cours depuis plus de quinze minutes est critique et des tâches différées restent un avertissement. L’absence de passage observé ou un ordonnanceur désactivé reste un avertissement ; l’impossibilité de lire les contrôles est une indisponibilité, pas un état sain. `npm run check:operations` renvoie respectivement 1 en présence d’un contrôle critique et 2 si la vérification est indisponible.
+
+L’administration recalcule ces états à la consultation. Les alertes par e-mail doivent être activées par l’administrateur et l’envoi configuré ; elles sont évaluées après un passage de l’ordonnanceur, avec au maximum un récapitulatif critique par jour UTC. Si l’application ou l’ordonnanceur s’arrête totalement, ce même mécanisme ne peut pas envoyer son propre avis de silence. À la reprise, le nouveau passage peut déjà avoir actualisé la fraîcheur avant l’évaluation du récapitulatif : un e-mail rétrospectif de silence n’est pas garanti. Avant l’ouverture, un contrôle externe indépendant doit vérifier la disponibilité et la fraîcheur des passages ; l’absence d’e-mail n’est pas une preuve de fonctionnement.
+
 ## Exploitation des images
 
 Les en-têtes sont filtrés puis une vraie image doit être décodée et réencodée par Sharp. Un simple en-tête JPEG/PNG ne suffit pas. Le bucket doit refuser tout accès public et se situer dans la région requise. Désactiver les versions conservées ou appliquer une politique de suppression qui purge aussi les versions, selon les garanties de votre stockage.

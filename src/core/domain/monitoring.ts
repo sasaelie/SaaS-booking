@@ -80,11 +80,8 @@ function workerCheck(
       'critical',
       'Un passage semble interrompu ou bloqué depuis plus de quinze minutes.',
     );
-  if (age > M.STALE_WORKER_HOURS * TIME.HOUR_MS)
-    return workerStatus(
-      'critical',
-      'Aucun nouveau passage enregistré depuis plus de trente heures.',
-    );
+  if (age > M.STALE_WORKER_HOURS[config.jobsMode] * TIME.HOUR_MS)
+    return workerStatus('critical', M.STALE_WORKER_DETAIL[config.jobsMode]);
   return workerStatus(
     run.deferred ? 'warning' : 'info',
     run.status === 'RUNNING'

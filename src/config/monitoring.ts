@@ -5,7 +5,11 @@ export const MONITORING = {
   PERIOD_DAYS: [7, 30] as const,
   PAGE_SIZE: 25,
   PAGE_MAX: 1000000,
-  STALE_WORKER_HOURS: 30,
+  STALE_WORKER_HOURS: { notifications: 30, all: 1 },
+  STALE_WORKER_DETAIL: {
+    notifications: 'Aucun nouveau passage enregistré depuis plus de trente heures.',
+    all: 'Aucun nouveau passage enregistré depuis plus d’une heure.',
+  },
   STUCK_RUN_MINUTES: 15,
   OVERDUE_MINUTES: 60,
   RETENTION_DAYS: 90,

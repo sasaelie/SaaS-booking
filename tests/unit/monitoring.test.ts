@@ -61,6 +61,52 @@ it('accepts a recently completed empty batch without inventing failed payments',
     ).every((check) => check.level === 'info'),
   ).toBe(true);
 });
+it.each([
+  ['all', 59, 'info'],
+  ['all', 60, 'info'],
+  ['all', 61, 'critical'],
+  ['notifications', 61, 'info'],
+  ['notifications', 24 * 60, 'info'],
+  ['notifications', 30 * 60, 'info'],
+  ['notifications', 30 * 60 + 1, 'critical'],
+] as const)('checks %s worker freshness after %i minutes as %s', (jobsMode, minutes, level) => {
+  const checks = monitoringChecks(
+    {
+      ...empty,
+      lastRun: {
+        id: 'run',
+        status: 'SUCCEEDED',
+        startedAt: new Date(now.getTime() - minutes * 60_000),
+        finishedAt: new Date(now.getTime() - minutes * 60_000),
+        completed: 0,
+        deferred: 0,
+      },
+    },
+    { ...config, jobsMode },
+    now,
+  );
+  expect(checks[0]?.level).toBe(level);
+  if (jobsMode === 'all' && level === 'critical') expect(checks[0]?.detail).toContain('une heure');
+});
+it.each([
+  ['FAILED', 0, 0, 'critical'],
+  ['RUNNING', 15, 0, 'info'],
+  ['RUNNING', 16, 0, 'critical'],
+  ['SUCCEEDED', 0, 1, 'warning'],
+] as const)(
+  'preserves %s run severity independently of silence',
+  (status, minutes, deferred, level) => {
+    const lastRun = {
+      id: 'run',
+      status,
+      completed: 0,
+      deferred,
+      startedAt: new Date(now.getTime() - minutes * 60_000),
+      finishedAt: null,
+    };
+    expect(monitoringChecks({ ...empty, lastRun }, config, now)[0]?.level).toBe(level);
+  },
+);
 it('bounds query cost and validates the private alert address', () => {
   expect(MonitoringFilterSchema.safeParse({ page: 1e9 }).success).toBe(false);
   expect(MonitoringFilterSchema.safeParse({ days: 9999 }).success).toBe(false);
