@@ -63,6 +63,7 @@ export const ADMIN_ACTIONS: Readonly<Record<string, string>> = {
   PLATFORM_ADMIN_GRANTED: 'Accès administrateur accordé',
   PLATFORM_PAYMENTS_ENABLED: 'Encaissement sur le compte de la plateforme activé',
   STRIPE_CONNECTED: 'Compte Stripe de l’organisation connecté',
+  STRIPE_ACCOUNT_CREATION_REFUSED: 'Activation refusée par Stripe, nouvel essai possible',
   MANUAL_VOUCHER_GRANTED: 'Code de report accordé par l’organisateur',
   MANUAL_REFUND_RECORDED: 'Remboursement bancaire enregistré par l’organisateur',
 };

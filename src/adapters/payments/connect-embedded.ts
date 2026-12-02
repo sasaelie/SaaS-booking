@@ -1,5 +1,5 @@
 import type Stripe from 'stripe';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { PortalActor } from '../../core/ports/portal-models';
 import { ERROR_CODES } from '../../config/constants';
 import { ok } from '../../lib/result';
@@ -26,17 +26,22 @@ async function lockedOrganization(tx: Transaction, actor: PortalActor, id: strin
   return organization;
 }
 
-async function provisionAccount(tx: Transaction, stripe: Stripe, id: string, actorId: string) {
+const platformRefusal = 'STRIPE_ACCOUNT_CREATION_REFUSED';
+
+async function requestAccount(tx: Transaction, stripe: Stripe, id: string) {
   const [previous] = await tx
     .select({ id: platformAudit.id })
     .from(platformAudit)
-    .where(and(eq(platformAudit.organizationId, id), eq(platformAudit.action, 'STRIPE_CONNECTED')))
+    .where(
+      and(
+        eq(platformAudit.organizationId, id),
+        inArray(platformAudit.action, ['STRIPE_CONNECTED', platformRefusal]),
+      ),
+    )
     .orderBy(desc(platformAudit.createdAt), desc(platformAudit.id))
     .limit(1);
-  // A new key after a completed connection prevents reusing a revoked account.
-  // Let Stripe collect the legal country, business, bank details and agreement.
-  // Stable parameters also allow a retry after a provider response is lost.
-  const account = await callEmbeddedStripe('provisionAccount', () =>
+  // Keep the same key across unknown outcomes, including a lost response or a SQL rollback.
+  return callEmbeddedStripe('provisionAccount', () =>
     stripe.accounts.create(
       {
         controller: {
@@ -50,7 +55,21 @@ async function provisionAccount(tx: Transaction, stripe: Stripe, id: string, act
       { idempotencyKey: `mtvc-embedded-account:${id}:${previous?.id ?? 'initial'}` },
     ),
   );
-  if (!account.ok) return account;
+}
+
+async function provisionAccount(tx: Transaction, stripe: Stripe, id: string, actorId: string) {
+  const account = await requestAccount(tx, stripe, id);
+  if (!account.ok) {
+    if (!('accountCreationRefused' in account)) return account;
+    // Stripe rejected creation before a merchant existed. Commit a new key for the next click.
+    await tx.insert(platformAudit).values({
+      organizationId: id,
+      actorUserId: actorId,
+      action: platformRefusal,
+      createdAt: sql`clock_timestamp()`,
+    });
+    return ok(null);
+  }
   const accountId = account.value.id;
   if (!accountId) return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'accountId');
   await tx
@@ -81,14 +100,17 @@ export async function createEmbeddedSession(
     return provisionAccount(tx, stripe, id, actor.id);
   });
   if (!account.ok) return account;
+  if (account.value === null)
+    return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'provisionAccount');
+  const accountId = account.value;
   const session = await callEmbeddedStripe('embeddedSession', () =>
     stripe.accountSessions.create({
-      account: account.value,
+      account: accountId,
       components: { account_onboarding: { enabled: true } },
     }),
   );
   if (!session.ok) return session;
-  if (!session.value.client_secret || session.value.account !== account.value)
+  if (!session.value.client_secret || session.value.account !== accountId)
     return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', 'embeddedSession');
   return ok({ clientSecret: session.value.client_secret });
 }

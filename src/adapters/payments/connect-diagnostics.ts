@@ -79,6 +79,14 @@ export async function callEmbeddedStripe<T>(operation: Operation, request: () =>
       received: undefined,
       expected: 'Stripe Connect request accepted',
     });
-    return failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', operation);
+    const failed = failure(ERROR_CODES.PAYMENT_PROVIDER_ERROR, 'Connect', operation);
+    if (
+      operation === 'provisionAccount' &&
+      error instanceof Stripe.errors.StripeInvalidRequestError &&
+      error.statusCode === HTTP_STATUS.BAD_REQUEST &&
+      reason(error) === 'connect_not_activated'
+    )
+      return { ...failed, accountCreationRefused: true as const };
+    return failed;
   }
 }

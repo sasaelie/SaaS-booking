@@ -70,3 +70,50 @@ it('reports failed SQL audit persistence as internal and rolls back an assigned 
     required(await org.repository.getOrganization(org.actor, org.organizationId)).merchantAccountId,
   ).toBeNull();
 });
+
+function providerWithCachedRefusal() {
+  const keys: string[] = [];
+  const accountId = 'acct_platform_activation_test';
+  const stripe = new Stripe('sk_test_fixture', {
+    maxNetworkRetries: 0,
+    httpClient: Stripe.createFetchHttpClient(async (input, init) => {
+      if (new URL(String(input)).pathname === '/v1/account_sessions')
+        return Response.json({ account: accountId, client_secret: 'fixture_secret' });
+      const key = new Headers(init?.headers).get('idempotency-key');
+      if (!key) throw Error('Expected Stripe idempotency key');
+      keys.push(key);
+      if (key === keys[0])
+        return Response.json(
+          {
+            error: {
+              type: 'invalid_request_error',
+              message: "You can only create new accounts if you've signed up for Connect.",
+            },
+          },
+          { status: 400 },
+        );
+      if (keys.length === 2)
+        return Response.json(
+          { error: { type: 'api_error', message: 'Uncertain outcome' } },
+          { status: 503 },
+        );
+      return Response.json({ id: accountId });
+    }),
+  });
+  return { stripe, keys, accountId };
+}
+it('renews only a definitively refused account creation and reuses the next key after an uncertain failure', async () => {
+  const org = await portalFixture();
+  const { stripe, keys, accountId } = providerWithCachedRefusal();
+  const session = () => createEmbeddedSession(db, stripe, org.actor, org.organizationId);
+  expect((await session()).ok).toBe(false);
+  expect((await session()).ok).toBe(false);
+  required(await session());
+  required(await session());
+  expect(keys).toHaveLength(3);
+  expect(keys[1]).not.toBe(keys[0]);
+  expect(keys[2]).toBe(keys[1]);
+  expect(
+    required(await org.repository.getOrganization(org.actor, org.organizationId)).merchantAccountId,
+  ).toBe(accountId);
+});
