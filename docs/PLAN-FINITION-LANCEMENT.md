@@ -97,9 +97,18 @@ La présente demande sert à conserver ce plan ; elle ne lance pas ces opératio
   trace des passages automatiques. Migration 029 appliquée à la base de TEST.
 - Alertes administrateur privées : désactivées par défaut, adresse configurable,
   un récapitulatif critique au maximum par jour après passage des tâches.
-  Un contrôle externe de disponibilité reste à raccorder pour une panne complète.
+  Activation effectuée pour le propriétaire, alerte de TEST livrée. Contrôle HTTP
+  externe horaire ajouté dans GitHub Actions et première exécution réussie.
 - Dépendance minimatch mise à jour à 11.0.8 ; vérification de sécurité réussie.
-  Ne pas considérer cette correction déployée sur main avant fusion validée.
+  Correction fusionnée et déployée en TEST sur mtvc.be avec la PR #43.
+- Préparation complémentaire PR #45 : 831 exécutions CI réussies, migrations 030/031,
+  renvoi autonome des billets et journal d’abonnement. Trois billets existants renvoyés
+  depuis mtvc.be et livrés ; aucun nouveau paiement. Voir le
+  [compte rendu actualisé](PREPARATION-LANCEMENT-2026-12-02.md).
+- Restent distinctement ouverts : essais intégrés Stripe supplémentaires, Connect
+  externe, régime TVA/Tax, stockage objet privé, sauvegardes hébergées, séparation
+  des données de production et liaison Git du projet Vercel existant. Ne pas les
+  considérer résolus par les tests locaux ou la seule présence des écrans.
 
 ## 7. Validation finale et ouverture
 

@@ -45,6 +45,7 @@ export const SAAS = {
     'abonnement',
     'booking-result',
     'mot-de-passe-oublie',
+    'retrouver-mon-billet',
     'nouveau-mot-de-passe',
     'widget.js',
     'plateforme',
