@@ -77,45 +77,47 @@ async function fakeStripe(page: Page, failFirstLoad: boolean) {
 
 test.afterAll(closeBrowserDatabase);
 
-test('parked payments do not offer Stripe enrollment', async ({ page }) => {
-  test.skip(paymentsEnabled() || process.env['PUBLIC_TEST_MODE'] === 'true');
-  const root = await signInAsOwner(page);
-  await page.goto(`${root}/reglages#paiements`);
-  await expect(page.getByRole('heading', { name: UI.STRIPE, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: UI.ACTIVATE })).toHaveCount(0);
-});
+if (!paymentsEnabled() && process.env['PUBLIC_TEST_MODE'] !== 'true') {
+  test('parked payments do not offer Stripe enrollment', async ({ page }) => {
+    const root = await signInAsOwner(page);
+    await page.goto(`${root}/reglages#paiements`);
+    await expect(page.getByRole('heading', { name: UI.STRIPE, exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: UI.ACTIVATE })).toHaveCount(0);
+  });
+}
 
-test('owner can retry an interrupted mobile activation and resume an incomplete dossier', async ({
-  page,
-}) => {
-  test.skip(!embedded, 'Requires the private test payment configuration.');
-  await page.setViewportSize({ width: 360, height: 800 });
-  const calls = await fakeStripe(page, true);
-  await enterPaymentSettingsFromNewActivity(page);
-  const activate = page.getByRole('button', { name: UI.ACTIVATE });
-  await expect(activate).toBeVisible();
-  expect(calls.requests).toBe(0);
-  await noHorizontalOverflow(page);
-  await test.info().attach('activation-mobile', {
-    body: await page.locator('#paiements').screenshot(),
-    contentType: 'image/png',
+if (embedded) {
+  test('owner can retry an interrupted mobile activation and resume an incomplete dossier', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const calls = await fakeStripe(page, true);
+    await enterPaymentSettingsFromNewActivity(page);
+    const activate = page.getByRole('button', { name: UI.ACTIVATE });
+    await expect(activate).toBeVisible();
+    expect(calls.requests).toBe(0);
+    await noHorizontalOverflow(page);
+    await test.info().attach('activation-mobile', {
+      body: await page.locator('#paiements').screenshot(),
+      contentType: 'image/png',
+    });
+    const panel = page.locator('#paiements');
+    await expect(panel).toContainText(PLAN_UI.EMBEDDED_FEES);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await noHorizontalOverflow(page);
+    await test.info().attach('activation-bureau', {
+      body: await panel.screenshot(),
+      contentType: 'image/png',
+    });
+    await page.setViewportSize({ width: 360, height: 800 });
+    await activate.click();
+    await expect(panel.getByRole('alert')).toHaveText(UI.DOSSIER_ERROR);
+    await page.getByRole('button', { name: UI.RETRY }).click();
+    await page.getByText('Dossier de démonstration', { exact: true }).click();
+    await expect(panel.getByRole('status')).toContainText(UI.INCOMPLETE_BADGE);
+    expect(calls.requests).toBe(1);
+    await page.getByRole('button', { name: UI.RESUME }).click();
+    await expect(page.getByText('Dossier de démonstration')).toBeVisible();
+    expect(calls.requests).toBe(2);
   });
-  const panel = page.locator('#paiements');
-  await expect(panel).toContainText(PLAN_UI.EMBEDDED_FEES);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await noHorizontalOverflow(page);
-  await test.info().attach('activation-bureau', {
-    body: await panel.screenshot(),
-    contentType: 'image/png',
-  });
-  await page.setViewportSize({ width: 360, height: 800 });
-  await activate.click();
-  await expect(panel.getByRole('alert')).toHaveText(UI.DOSSIER_ERROR);
-  await page.getByRole('button', { name: UI.RETRY }).click();
-  await page.getByText('Dossier de démonstration', { exact: true }).click();
-  await expect(panel.getByRole('status')).toContainText(UI.INCOMPLETE_BADGE);
-  expect(calls.requests).toBe(1);
-  await page.getByRole('button', { name: UI.RESUME }).click();
-  await expect(page.getByText('Dossier de démonstration')).toBeVisible();
-  expect(calls.requests).toBe(2);
-});
+}
