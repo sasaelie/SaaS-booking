@@ -117,3 +117,38 @@ Références : [tests Billing](https://docs.stripe.com/billing/testing),
 
 Les corrections sont proposées dans la PR #47. Elles ne constituent pas une
 autorisation d’ouverture commerciale ni d’activation des paiements réels.
+
+## Essai complémentaire du premier organisateur sur la PR #48
+
+Sur l’aperçu privé de la branche, un organisateur fictif s’est inscrit, a
+validé son adresse à partir de l’e-mail reçu et a créé un cours à 27,50 €.
+Le bouton « Activer mes paiements » a été contrôlé sur mobile et sur ordinateur.
+La clé publique configurée pour cet aperçu correspond exactement à la dernière
+clé de test fournie pour MTVC.
+
+Au clic, l’API Stripe du compte MTVC a répondu HTTP 400 à la création du
+premier compte de paiement. Un second essai sur le commit `3530a8a` avec le
+même organisateur a confirmé le motif. Le diagnostic serveur a identifié
+`connect_not_activated` (Connect doit être activé par la plateforme).
+La base de test contient zéro réservation et zéro paiement pour cet organisateur.
+Le billet et le remboursement de 27,50 € vérifiés plus haut concernent le parcours
+payé sur le compte de la plateforme. L’encaissement, la commission, le
+remboursement et le versement d’un organisateur externe restent à éprouver.
+
+Avant le prochain essai, le propriétaire doit ouvrir Connect sur le compte
+**Mtvc** en mode test et compléter les étapes que Stripe lui présente.
+Il faut également contrôler la source des notifications. À la relecture chez
+Stripe, les destinations de test créées pour les essais indiquaient `@self`
+malgré la demande de recevoir les événements des comptes connectés.
+Elles ont été désactivées. L’essai sera concluant après observation d’un événement
+signé issu du compte organisateur sur `/api/webhooks/stripe-connect` et de
+l’écriture correspondante dans MTVC.
+
+Le parcours à reprendre est celui d’un organisateur puis d’un participant.
+Activer le compte de test, réserver le cours, vérifier le prix et la commission,
+recevoir le billet, annuler, vérifier le remboursement et rapprocher le versement
+de test avec les écritures de l’administration.
+
+[Activation Stripe Connect](https://dashboard.stripe.com/connect) ·
+[Notifications des comptes connectés](https://docs.stripe.com/connect/webhooks) ·
+[Correctifs de la PR #48](https://github.com/sasaelie/SaaS-booking/pull/48)
