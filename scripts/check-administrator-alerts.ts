@@ -4,11 +4,12 @@ import { DrizzleOperationalAlerts } from '../src/adapters/db/monitoring/alerts';
 import { NotifyPlatformAnomaliesUseCase } from '../src/core/use-cases/notify-platform-anomalies.use-case';
 import { providers } from '../src/composition/providers';
 import { required } from '../src/adapters/db/transaction';
+import { STAGING } from '../src/config/staging';
 async function main() {
   const env = required(readEnvironment());
   if (
-    env.APP_ENVIRONMENT !== 'staging' ||
-    env.PAYMENTS_ENABLED ||
+    env.APP_ENVIRONMENT !== STAGING.MODE ||
+    env.PAYMENTS_ENABLED !== STAGING.DISABLED ||
     env.MAIL_DELIVERY_MODE !== 'test'
   )
     throw Error('This diagnostic requires TEST e-mail delivery and real payments disabled');
