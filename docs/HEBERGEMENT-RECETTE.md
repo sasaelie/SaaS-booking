@@ -1,5 +1,7 @@
 # Préparation Supabase et Vercel — 8 novembre 2026
 
+> Actualisation du 2 décembre 2026 : voir [le compte rendu de préparation](PREPARATION-LANCEMENT-2026-12-02.md). Les états et nombres ci-dessous décrivent leur passe historique. La PR #43 est fusionnée et mtvc.be héberge désormais cette base en TEST.
+
 ## État réel
 
 La PR 3 est fusionnée dans `main` au commit `27d6a187e51f2d973b0094f1fd5a2056e5024f80`. Le propriétaire demande désormais un environnement de test accessible, sans paiements réels, avant la mise en service commerciale. Le visuel validé est conservé ; aucun abonnement d’hébergement payant n’est activé. La nouvelle préparation est documentée dans [ENVIRONNEMENT-TEST.md](ENVIRONNEMENT-TEST.md).

@@ -19,6 +19,7 @@ import { guardUseCase } from '../../../lib/guard-use-case';
 import { ok, type Result } from '../../../lib/result';
 import { RefundJobSchema, PurgeJobSchema } from '../../jobs/job-validation';
 import { recordFinancialRefund } from '../financial-ledger';
+import { TICKET_RECOVERY } from '../../../config/ticket-recovery';
 async function completeEffect(
   tx: Transaction,
   job: typeof outboxJobs.$inferSelect,
@@ -121,6 +122,16 @@ export class DrizzleJobRunner implements JobRunnerPort {
   }
   runConfirmation(organizationId: string, bookingId: string) {
     return this.drain(1, { organizationId, bookingIds: [bookingId], type: JOB_TYPES.CONFIRMATION });
+  }
+  runTicketRecovery(organizationId: string, bookingIds: readonly string[]) {
+    return bookingIds.length
+      ? this.drain(bookingIds.length, {
+          organizationId,
+          bookingIds,
+          type: JOB_TYPES.CONFIRMATION,
+          deduplicationPrefix: TICKET_RECOVERY.PREFIX,
+        })
+      : Promise.resolve(ok({ completed: 0, deferred: 0 }));
   }
   runCancellationBatch(organizationId: string, bookingIds: readonly string[]) {
     return bookingIds.length

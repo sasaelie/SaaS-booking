@@ -17,6 +17,7 @@ export interface MonitoringCounts {
   readonly overdue: number;
   readonly inconsistentPayments: number;
   readonly failedAlerts: number;
+  readonly pastDueSubscriptions: number;
 }
 export interface MonitoringSnapshot extends MonitoringCounts {
   readonly lastRun: OperationalRun | null;

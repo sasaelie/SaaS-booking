@@ -53,6 +53,7 @@ export const MONITORING = {
   OUTAGE_NOTE:
     'Si l’application ou son ordonnanceur est totalement arrêté, cette alerte ne peut pas partir. Un contrôle externe reste nécessaire pour détecter une panne complète.',
   SUBJECT: 'MTVC — anomalies à vérifier dans votre administration',
+  TEST_SUBJECT: 'MTVC — TEST : anomalies à vérifier dans votre administration',
   ALERT_FAILURE: 'Envoi de l’alerte administrateur à vérifier',
   CATEGORY_LABELS: {
     PAYMENT: 'Paiements',
@@ -75,6 +76,14 @@ export const MONITORING = {
   },
 } as const;
 export const MONITORING_COUNT_RULES = [
+  {
+    code: 'SUBSCRIPTION',
+    key: 'pastDueSubscriptions',
+    title: 'Abonnements à régulariser',
+    label: 'abonnement(s) avec un paiement à régulariser',
+    href: '/plateforme?status=PAST_DUE',
+    level: 'critical',
+  },
   {
     code: 'MAIL',
     key: 'failedMail',

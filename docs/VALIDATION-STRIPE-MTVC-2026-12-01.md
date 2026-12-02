@@ -1,5 +1,7 @@
 # Validation intégrée Stripe MTVC — 1er décembre 2026
 
+> Actualisation du 2 décembre 2026 : voir [le compte rendu de préparation](PREPARATION-LANCEMENT-2026-12-02.md). Les états et nombres ci-dessous décrivent leur passe historique. La PR #43 est fusionnée et mtvc.be héberge désormais cette base en TEST.
+
 Cette note clôt la passe interrompue par l'indisponibilité de l'environnement Cloud.
 Source applicative vérifiée : `b2bfbf9decfcbf90f1124b4d5411d402f3d7f843`.
 Branche : `fix/production-payment-verification`, PR #43, non fusionnée.

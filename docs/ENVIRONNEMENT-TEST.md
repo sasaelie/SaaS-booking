@@ -1,5 +1,7 @@
 # Environnement de test sans paiement réel
 
+> Actualisation du 2 décembre 2026 : voir [le compte rendu de préparation](PREPARATION-LANCEMENT-2026-12-02.md). Les états et nombres ci-dessous décrivent leur passe historique. La PR #43 est fusionnée et mtvc.be héberge désormais cette base en TEST.
+
 Branche `feat/staging-environment`, issue de `main` après fusion de la PR 3. L’objectif est de tester le vrai moteur, les comptes, les activités et la gestion des inscriptions sans attendre les prestataires de paiement. **L’application est maintenant déployée en Preview protégée** : voir [RECETTE-EN-LIGNE.md](RECETTE-EN-LIGNE.md) pour l’adresse, les vérifications et les limites restantes.
 
 ## Réalisé

@@ -14,6 +14,10 @@ export interface JobBatchOptions {
   readonly organizationId?: string;
 }
 export interface JobRunnerPort {
+  runTicketRecovery(
+    organizationId: string,
+    bookingIds: readonly string[],
+  ): Promise<Result<{ readonly completed: number; readonly deferred: number }>>;
   runConfirmation(
     organizationId: string,
     bookingId: string,

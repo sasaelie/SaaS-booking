@@ -5,6 +5,7 @@ import type { JobBatchOptions } from '../../../core/ports/jobs.port';
 export interface NotificationScope {
   readonly organizationId: string;
   readonly bookingIds: readonly string[];
+  readonly deduplicationPrefix?: string;
   readonly type: typeof JOB_TYPES.CONFIRMATION | typeof JOB_TYPES.CANCELLATION;
 }
 export type JobScope = NotificationScope | JobBatchOptions;
@@ -24,6 +25,6 @@ export function notificationScope(scope?: JobScope) {
     ? sql`AND organization_id=${scope.organizationId} AND type=${scope.type} AND payload->>'bookingId' IN (${sql.join(
         scope.bookingIds.map((id) => sql`${id}`),
         sql`,`,
-      )})`
+      )}) ${scope.deduplicationPrefix ? sql`AND deduplication_key LIKE ${`${scope.deduplicationPrefix}%`}` : sql``}`
     : sql``;
 }

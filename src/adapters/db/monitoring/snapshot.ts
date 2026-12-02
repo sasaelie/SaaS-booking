@@ -30,7 +30,8 @@ export async function monitoringSnapshot(
     (SELECT count(*)::int FROM bookings b LEFT JOIN financial_payments f ON f.booking_id=b.id AND f.organization_id=b.organization_id
       WHERE (b.payment_mode='STRIPE' AND b.status='CONFIRMED' AND b.amount_paid_cents+b.voucher_discount_cents<>b.unit_price_cents)
       OR f.refunded_cents<0 OR f.refunded_cents>f.public_amount_cents) AS "inconsistentPayments",
-    COALESCE((SELECT (status='FAILED' OR (status='CLAIMED' AND created_at<${new Date(now.getTime() - M.STUCK_RUN_MINUTES * TIME.MINUTE_MS).toISOString()}::timestamptz))::int FROM operational_alert_deliveries ORDER BY created_at DESC,id DESC LIMIT 1),0) AS "failedAlerts"`,
+    COALESCE((SELECT (status='FAILED' OR (status='CLAIMED' AND created_at<${new Date(now.getTime() - M.STUCK_RUN_MINUTES * TIME.MINUTE_MS).toISOString()}::timestamptz))::int FROM operational_alert_deliveries ORDER BY created_at DESC,id DESC LIMIT 1),0) AS "failedAlerts",
+    (SELECT count(*)::int FROM organization_access WHERE status='PAST_DUE' AND stripe_subscription_id IS NOT NULL) AS "pastDueSubscriptions"`,
   );
   const [run] = await rows<OperationalRun & Record<string, unknown>>(
     db,

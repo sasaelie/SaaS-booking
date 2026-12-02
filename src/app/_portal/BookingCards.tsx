@@ -6,6 +6,7 @@ import { formatMoney } from '../_ui/format-money';
 import { portalDate } from './date-label';
 import { BookingManagement } from './BookingManagement';
 import { IceIcon } from '../_ui/IceIcon';
+import { BookingRefundStatus } from './BookingRefundStatus';
 interface BookingCardProps {
   readonly booking: PortalBooking;
   readonly organizationId: string;
@@ -40,6 +41,7 @@ function BookingCard({ booking, organizationId, timezone }: BookingCardProps) {
       <BookingSummary booking={booking} timezone={timezone} />
       <div className="portal-booking-detail">
         <dl>
+          <BookingRefundStatus status={booking.refundStatus} />
           <dt>{PORTAL.EMAIL}</dt>
           <dd>
             <a href={`mailto:${booking.email}`}>{booking.email}</a>
