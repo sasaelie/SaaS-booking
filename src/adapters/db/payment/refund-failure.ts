@@ -60,6 +60,7 @@ async function dbRefundReview(tx: Transaction, booking: RefundBooking, input: Fa
     amountCents: input.amountCents,
     merchantAccountId: booking.merchantAccountId,
     chargeModel: booking.chargeModel,
+    commissionCents: booking.commissionCents,
     idempotencyKey: `${R.REVIEW_PREFIX}${input.refundId}`,
     refundId: input.refundId,
     refundStatus: REFUND_STATES.FAILED,

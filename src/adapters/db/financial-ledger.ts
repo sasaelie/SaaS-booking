@@ -21,7 +21,7 @@ export async function initializeFinancial(tx: Transaction, booking: Booking) {
       merchantAccountId: booking.merchantAccountId,
       chargeAccountId: booking.chargeModel === 'DIRECT' ? booking.merchantAccountId : null,
       organizationNetCents:
-        booking.commercialPlan === 'LIBERTE' ? amount - booking.commissionCents : null,
+        booking.chargeModel === 'DESTINATION' ? amount - booking.commissionCents : null,
       status: amount === 0 ? 'RECONCILED' : 'PENDING',
       stripeFeeCents: amount === 0 ? 0 : null,
       ...(amount === 0 ? { organizationNetCents: 0, reconciledAt: new Date() } : {}),

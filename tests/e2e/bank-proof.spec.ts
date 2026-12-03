@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import sharp from 'sharp';
-import { bankSpace } from './bank-fixtures';
+import { bankSpace, unrelatedBankConfirmation } from './bank-fixtures';
 import { closeBrowserDatabase, login, noHorizontalOverflow } from './portal-fixtures';
 test.afterAll(closeBrowserDatabase);
 test('participant uploads proof and organizer reads and approves it from the attendee card', async ({
@@ -37,9 +37,11 @@ test('participant uploads proof and organizer reads and approves it from the att
   expect((await page.request.get(url)).status()).toBe(200);
   await verifySeparatedDecisions(page);
   await page.screenshot({ path: info.outputPath('organizer-attendee-mobile.png'), fullPage: true });
+  const otherConfirmationAttempts = await unrelatedBankConfirmation();
   await page.getByRole('button', { name: 'Confirmer le virement', exact: true }).click();
   await expect(page.locator('summary').getByText('Confirmée', { exact: true })).toBeVisible();
   expect((await page.request.get(url)).status()).toBe(404);
+  expect(await otherConfirmationAttempts()).toBe(0);
 });
 
 async function verifySeparatedDecisions(page: Page) {

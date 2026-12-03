@@ -1,5 +1,5 @@
 import { effectivePaymentMode } from '../../core/domain/commercial';
-import { hasPaymentConfiguration } from '../../core/domain/payment-configuration';
+import { canCollectOnline } from '../../core/domain/payment-configuration';
 import { organizationBranding } from './schema/saas';
 import { commercialState } from './commercial-access';
 import { and, eq, sql } from 'drizzle-orm';
@@ -41,8 +41,9 @@ export async function readActivity(
     showPlatformSignature: !state.pro,
     ...activityBrand(row),
     paymentReady:
-      hasPaymentConfiguration(paymentMode, row.organization) &&
-      (state.pro || row.activity.priceCents === 0 || Boolean(row.organization.merchantAccountId)),
+      canCollectOnline(row.activity, state.pro, row.organization) &&
+      (paymentMode !== 'BANK_TRANSFER' ||
+        Boolean(row.organization.bankIban && row.organization.bankAccountName)),
     commercialAccessAllowed:
       !state.access.suspendedAt && (state.pro || state.selected.includes(activityId)),
     ...schedule,
@@ -66,6 +67,7 @@ function organizationIdentity(org: typeof organizations.$inferSelect) {
     timezone: org.timezone,
     primaryTextColor: org.primaryTextColor,
     merchantAccountId: org.merchantAccountId,
+    embeddedPayments: org.embeddedPayments,
     bankIban: org.bankIban,
     bankAccountName: org.bankAccountName,
   };

@@ -1,4 +1,5 @@
 import { and, eq } from 'drizzle-orm';
+import { COMMERCIAL } from '../../../config/commercial';
 import { sessions, bookings, organizations, activities } from '../schema';
 import { required, type Transaction } from '../transaction';
 import type { BookingRow } from './context';
@@ -55,6 +56,7 @@ function mapReservationOutput(
   } = booking;
   return {
     bankInstructions: transferInstructions(booking),
+    embeddedPayments: booking.pricingVersion === COMMERCIAL.EMBEDDED_RULE_VERSION,
     commissionCents: booking.commissionCents,
     chargeModel: booking.chargeModel,
     bookingId,

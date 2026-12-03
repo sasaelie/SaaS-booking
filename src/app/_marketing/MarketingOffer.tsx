@@ -27,7 +27,7 @@ export function MarketingOffer({ plan }: { readonly plan: PlanIntent }) {
         {pro ? UI.PRO_DESCRIPTION : UI.LIBERTE_DESCRIPTION}
       </p>
       {!pro ? <p className="marketing-offer-summary">{UI.LIBERTE_SUMMARY}</p> : null}
-      <p className="marketing-offer-fees">{pro ? UI.PRO_FEES : PLAN_UI.COMMISSION}</p>
+      <p className="marketing-offer-fees">{pro ? UI.PRO_FEES : `${PLAN_UI.COMMISSION} ${PLAN_UI.EMBEDDED_FEES}`}</p>
       <Link
         className="marketing-text-link"
         href={planPath('/inscription', plan)}

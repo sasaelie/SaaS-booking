@@ -49,7 +49,7 @@ test('removes material below the offer choices while preserving clear fee disclo
   await expect(page.locator('#tarifs .marketing-offer').nth(1)).toContainText(
     'frais Stripe à votre charge',
   );
-  await expect(page.locator('#tarifs .marketing-offer').first()).toContainText('3,5 % + 0,45 €');
+  await expect(page.locator('#tarifs .marketing-offer').first()).toContainText(/3,5 % \+ 0,45 €.+Stripe sont aussi à votre charge/);
   await expect(page.getByRole('contentinfo')).toBeVisible();
 });
 test('retains the Pro preference after real sign-in and space creation without granting Pro', async ({

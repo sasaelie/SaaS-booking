@@ -8,7 +8,7 @@ export function checkoutParameters(
   const expires_at = Math.ceil(input.expiresAt.getTime() / TIME.SECOND_MS) + 1;
   return {
     mode: 'payment',
-    payment_method_types: ['card', 'bancontact'],
+    ...(input.embeddedPayments ? {} : { payment_method_types: ['card', 'bancontact'] }),
     customer_email: input.customerEmail,
     expires_at,
     success_url: input.successUrl,
@@ -16,9 +16,11 @@ export function checkoutParameters(
     metadata: paymentMetadata(input),
     payment_intent_data: {
       metadata: paymentMetadata(input),
+      ...(input.merchantAccountId && input.commissionCents
+        ? { application_fee_amount: input.commissionCents }
+        : {}),
       ...(input.chargeModel === 'DESTINATION' && input.merchantAccountId
         ? {
-            application_fee_amount: input.commissionCents,
             transfer_data: { destination: input.merchantAccountId },
             on_behalf_of: input.merchantAccountId,
           }

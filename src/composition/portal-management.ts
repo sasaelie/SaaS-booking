@@ -20,8 +20,7 @@ export async function managePortalCommand(raw: unknown, services: PortalServices
   const parsed = AdminCommandSchema.safeParse(raw);
   if (!parsed.success)
     return Response.json({ success: false }, { status: HTTP_STATUS.BAD_REQUEST });
-  const result = await dispatchAdmin(services.administration, parsed.data);
-  if (result.ok && parsed.data.action === 'review-bank') await services.runner.runBatch();
+  const result = await dispatchAdmin(services.administration, parsed.data, services.runner);
   return respond(result, parsed.data.organizationId, services);
 }
 function respond(result: Result<unknown>, organizationId: string, services: PortalServices) {

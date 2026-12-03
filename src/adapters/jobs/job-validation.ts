@@ -17,6 +17,7 @@ export const RefundJobSchema = BookingJobSchema.extend({
   refundId: z.string().startsWith('re_').optional(),
   refundStatus: z.enum(REFUND_STATES).optional(),
   chargeModel: z.enum(['DIRECT', 'DESTINATION']).optional(),
+  commissionCents: z.number().int().nonnegative().optional(),
   paymentReference: z.string().startsWith('pi_'),
   amountCents: z.number().int().positive().max(INPUT_LIMITS.MAX_CENTS),
   merchantAccountId: z.string().nullable(),

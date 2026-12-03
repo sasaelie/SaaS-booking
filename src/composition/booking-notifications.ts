@@ -36,8 +36,15 @@ export function schedulePaymentConfirmation(
     !outcome.bookingId
   )
     return;
-  const scope = { organizationId: outcome.organizationId, bookingId: outcome.bookingId };
+  scheduleConfirmedBookingEmail(outcome.organizationId, outcome.bookingId, runner);
+}
+
+export function scheduleConfirmedBookingEmail(
+  organizationId: string,
+  bookingId: string,
+  runner: JobRunnerPort,
+) {
   after(async () => {
-    await new SendBookingConfirmationUseCase(runner).execute(scope);
+    await new SendBookingConfirmationUseCase(runner).execute({ organizationId, bookingId });
   });
 }

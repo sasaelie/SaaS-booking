@@ -13,8 +13,11 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success)
     return Response.json({ success: false }, { status: HTTP_STATUS.BAD_REQUEST });
   const auth = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
-  const result = await dispatchAdmin(administration(app.value, auth), parsed.data);
-  if (result.ok && parsed.data.action === 'review-bank') await app.value.runner.runBatch();
+  const result = await dispatchAdmin(
+    administration(app.value, auth),
+    parsed.data,
+    app.value.runner,
+  );
   return Response.json(
     result.ok ? { success: true, data: result.value } : { success: false, code: result.error.code },
     {

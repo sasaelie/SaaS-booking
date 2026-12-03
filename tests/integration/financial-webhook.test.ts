@@ -110,3 +110,27 @@ it('uses canonical dispute status when signed lifecycle events arrive out of ord
     retrieve.mockRestore();
   }
 });
+
+it('reconciles an independently refunded application fee only for the matching direct charge', async () => {
+  const owner = await financialFixture();
+  const booking = await pay(owner);
+  await db
+    .update(financialPayments)
+    .set({ chargeId: 'ch_direct', chargeAccountId: 'acct_fixture' })
+    .where(eq(financialPayments.bookingId, booking.bookingId));
+  const handler = new StripeFinancialWebhook(db, stripe, secret, false);
+  for (const account of ['acct_foreign', 'acct_fixture', 'acct_fixture']) {
+    const event = signed({
+      id: 'evt_fee_' + account,
+      type: 'application_fee.refunded',
+      data: { object: { account, charge: 'ch_direct' } },
+    });
+    required(await handler.handle(event.body, event.signature));
+  }
+  const jobs = await db.select().from(outboxJobs);
+  expect(
+    jobs.filter((job) => job.deduplicationKey.startsWith('stripe-financial:evt_fee_')),
+  ).toMatchObject([
+    { organizationId: owner.organizationId, payload: { bookingId: booking.bookingId } },
+  ]);
+});

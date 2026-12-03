@@ -39,7 +39,10 @@ export const ACTIVITY_UI = {
     'L’archivage ferme les nouvelles réservations. Les inscriptions existantes restent à gérer.',
   CONTACT_NOTE: 'Les activités pour mineurs exigent toujours un téléphone d’urgence.',
   BANK_SETUP: 'Renseignez votre IBAN dans les paramètres pour proposer le virement.',
-  STRIPE_SETUP: 'Connectez votre compte Stripe dans les paramètres pour accepter les cartes.',
+  PAYMENT_PREPARATION:
+    'Vous pouvez publier une activité avant d’activer les paiements. Pour un règlement en ligne, les réservations payantes ouvriront après la validation de votre compte.',
+  PAYMENT_SETTINGS: 'Accéder aux réglages de paiement',
+  STRIPE_SETUP: 'Activez les paiements dans les réglages de votre espace pour accepter les cartes.',
   DETAILS: 'Détails de l’activité',
   SCHEDULE: 'Organisation des séances',
   RULES: 'Règles de réservation',

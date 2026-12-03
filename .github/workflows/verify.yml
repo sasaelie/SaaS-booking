@@ -54,6 +54,14 @@ jobs:
       - run: npm run test:e2e
       - name: Check embedded booking on Firefox and WebKit
         run: npx playwright test --config playwright.embed.config.ts --project firefox --project webkit
+      - name: Check organizer activation with the simulated Stripe form
+        env:
+          STRIPE_TEST_ENABLED: 'true'
+          STRIPE_PUBLISHABLE_KEY: pk_test_browser_fixture
+          STRIPE_SECRET_KEY: sk_test_browser_fixture
+          STRIPE_WEBHOOK_SECRET: whsec_browser_fixture
+          STRIPE_CONNECT_WEBHOOK_SECRET: whsec_connect_browser_fixture
+        run: npx playwright test organizer-embedded-payments.spec.ts --grep 'owner can retry' --reporter=list --output=test-results/embedded-onboarding
 
       - name: Summarize verification
         if: always()

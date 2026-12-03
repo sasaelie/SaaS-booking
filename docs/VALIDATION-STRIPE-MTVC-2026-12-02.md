@@ -117,3 +117,65 @@ Références : [tests Billing](https://docs.stripe.com/billing/testing),
 
 Les corrections sont proposées dans la PR #47. Elles ne constituent pas une
 autorisation d’ouverture commerciale ni d’activation des paiements réels.
+
+## Essai complémentaire du premier organisateur sur la PR #48
+
+Sur l’aperçu privé de la branche, un organisateur fictif s’est inscrit, a
+validé son adresse à partir de l’e-mail reçu et a créé un cours à 27,50 €.
+Le bouton « Activer mes paiements » a été contrôlé sur mobile et sur ordinateur.
+La clé publique configurée pour cet aperçu correspond exactement à la dernière
+clé de test fournie pour MTVC.
+
+Au clic, l’API Stripe du compte MTVC a répondu HTTP 400 à la création du
+premier compte de paiement. Un second essai sur le commit `3530a8a` avec le
+même organisateur a confirmé le motif. Le diagnostic serveur a identifié
+`connect_not_activated` (Connect doit être activé par la plateforme).
+La base de test contient zéro réservation et zéro paiement pour cet organisateur.
+Le billet et le remboursement de 27,50 € vérifiés plus haut concernent le parcours
+payé sur le compte de la plateforme. L’encaissement, la commission, le
+remboursement et le versement d’un organisateur externe restent à éprouver.
+
+À ce stade, le compte **Mtvc** devait encore ouvrir Connect en mode test.
+Le nouvel essai ci-dessous confirme que cette étape est terminée.
+Il faut également contrôler la source des notifications. À la relecture chez
+Stripe, les destinations de test créées pour les essais indiquaient `@self`
+malgré la demande de recevoir les événements des comptes connectés.
+Elles ont été désactivées. L’essai sera concluant après observation d’un événement
+signé issu du compte organisateur sur `/api/webhooks/stripe-connect` et de
+l’écriture correspondante dans MTVC.
+
+Le parcours à reprendre est celui d’un organisateur puis d’un participant.
+Activer le compte de test, réserver le cours, vérifier le prix et la commission,
+recevoir le billet, annuler, vérifier le remboursement et rapprocher le versement
+de test avec les écritures de l’administration.
+
+Le cours fictif a été archivé et la session organisateur déconnectée. Les accès
+anonyme et par l’ancien lien de partage ont tous deux renvoyé vers la connexion
+Vercel après révocation. Les réglages généraux de recette ont été rétablis.
+Le domaine public est resté sur sa version de test avec les débits réels désactivés.
+
+[Activation Stripe Connect](https://dashboard.stripe.com/connect) ·
+[Notifications des comptes connectés](https://docs.stripe.com/connect/webhooks) ·
+[Correctifs de la PR #48](https://github.com/sasaelie/SaaS-booking/pull/48)
+
+### Après activation de Connect sur MTVC
+
+Le 2 décembre à 23 h 52 UTC, l’aperçu privé du correctif `89c5c32` a été essayé
+sur le compte Stripe MTVC se terminant par `P5e9`. Un nouvel organisateur
+a obtenu un compte de paiement et une session d’inscription depuis ses réglages.
+Le formulaire Stripe intégré est apparu en français sur mobile. Son bouton
+« Ajouter des informations » a ouvert la page sécurisée Stripe qui demande
+l’adresse e-mail du représentant de l’organisateur en mode test.
+
+Le premier organisateur, dont la tentative précédait l’activation de Connect,
+recevait encore le refus initial. L’application consigne maintenant un refus
+explicite de création par une plateforme inactive. Le clic suivant présente une
+nouvelle demande à Stripe. Après une réponse réseau incertaine, l’application
+réutilise la même demande pour éviter de créer deux comptes. Sur l’aperçu
+corrigé, le premier organisateur a lui aussi obtenu le formulaire. Stripe
+répertorie deux comptes distincts pour les deux organisations d’essai.
+
+TypeScript, ESLint, 419 tests unitaires et 244 tests PostgreSQL ont réussi.
+Les deux comptes d’essai attendent la fin de leur inscription. La commission,
+le remboursement, les notifications signées du compte organisateur et le
+versement direct restent à vérifier avec un compte habilité en mode test.

@@ -1,4 +1,5 @@
 'use client';
+import { logoutStripeIfOpen } from './payments/stripe-logout';
 import { useState } from 'react';
 import { PORTAL } from '../../config/constants';
 export function SignOutButton({
@@ -18,6 +19,7 @@ export function SignOutButton({
         body: '{}',
       });
       if (response.ok) {
+        await logoutStripeIfOpen();
         window.location.replace('/connexion');
         return;
       }

@@ -101,11 +101,12 @@ function OrganizationNav({
       {sections.map(([suffix, label, icon]) => {
         const href = `/app/${selected.id}${suffix}`;
         const active = organizerSection(path, `/app/${selected.id}`) === suffix;
+        const SectionLink = suffix === '/reglages' ? 'a' : Link;
         return (
-          <Link key={suffix} href={href} aria-current={active ? 'page' : undefined}>
+          <SectionLink key={suffix} href={href} aria-current={active ? 'page' : undefined}>
             <IceIcon name={icon} />
             {label}
-          </Link>
+          </SectionLink>
         );
       })}
     </div>

@@ -7,6 +7,8 @@ export const PortalCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('liberty-selection'), input: z.unknown() }),
   z.object({ action: z.literal('manual-voucher'), input: z.unknown() }),
   z.object({ action: z.literal('appearance'), input: z.unknown() }),
+  z.object({ action: z.literal('embedded-stripe-session'), input: z.uuid() }),
+  z.object({ action: z.literal('refresh-embedded-stripe'), input: z.uuid() }),
   z.object({ action: z.literal('connect-stripe'), input: z.unknown() }),
   z.object({ action: z.literal('platform-stripe'), input: z.unknown() }),
   z.object({ action: z.literal('update-activity'), input: z.unknown() }),

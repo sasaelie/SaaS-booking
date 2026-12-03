@@ -1,5 +1,6 @@
 import type Stripe from 'stripe';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { createEmbeddedSession, refreshEmbeddedAccount } from './connect-embedded';
 import type { ConnectGatewayPort } from '../../core/ports/connect-gateway.port';
 import type { PortalActor } from '../../core/ports/portal-models';
 import type { DrizzlePgDb } from '../db/client';
@@ -15,16 +16,27 @@ interface Settings {
   readonly stripe: Stripe;
   readonly clientId: string | undefined;
   readonly appUrl: string;
+  readonly embeddedEnabled: boolean;
 }
 export class StripeConnectAdapter implements ConnectGatewayPort {
   constructor(
     private readonly db: DrizzlePgDb,
     private readonly settings: Settings | null,
   ) {}
+  embeddedSession(actor: PortalActor, id: string) {
+    if (!this.settings?.embeddedEnabled)
+      return Promise.resolve(failure(ERROR_CODES.CONFIGURATION_ERROR, 'Connect', 'configuration'));
+    return createEmbeddedSession(this.db, this.settings.stripe, actor, id);
+  }
+  refreshEmbedded(actor: PortalActor, id: string) {
+    if (!this.settings?.embeddedEnabled)
+      return Promise.resolve(failure(ERROR_CODES.CONFIGURATION_ERROR, 'Connect', 'configuration'));
+    return refreshEmbeddedAccount(this.db, this.settings.stripe, actor, id);
+  }
   async authorize(actor: PortalActor, id: string) {
     if (!this.settings?.clientId)
       return failure(ERROR_CODES.CONFIGURATION_ERROR, 'Connect', 'configuration');
-    const state = await createConnectState(this.db, actor, id);
+    const state = await createConnectState(this.db, actor, id, this.settings.embeddedEnabled);
     if (!state.ok) return state;
     const query = new URLSearchParams({
       response_type: 'code',
@@ -47,12 +59,15 @@ export class StripeConnectAdapter implements ConnectGatewayPort {
       if (!token.stripe_user_id || token.scope !== 'read_write')
         return failure(ERROR_CODES.UNAUTHORIZED, 'Connect', 'scope');
       const account = await this.settings.stripe.accounts.retrieve(token.stripe_user_id);
+      if (account.metadata?.['mtvc_embedded_organization_id'])
+        return failure(ERROR_CODES.CONFLICT, 'Connect', 'embeddedAccount');
       const attached = await attachAccount(
         this.db,
         actor,
         id.value,
         account.id,
         Boolean(account.charges_enabled && account.details_submitted),
+        this.settings.embeddedEnabled,
       );
       return attached.ok ? ok({ organizationId: id.value }) : attached;
     } catch {
@@ -72,14 +87,16 @@ export class StripeConnectAdapter implements ConnectGatewayPort {
       return atomic(this.db, 'Connect', async (tx) => {
         await requireOperator(tx, actor);
         await requireMembership(tx, actor, id, true);
-        await tx
+        const updated = await tx
           .update(organizations)
           .set({
             merchantAccountId: null,
             stripeReady: Boolean(account.charges_enabled),
             usesPlatformPayments: true,
           })
-          .where(eq(organizations.id, id));
+          .where(and(eq(organizations.id, id), eq(organizations.embeddedPayments, false)))
+          .returning({ id: organizations.id });
+        if (!updated.length) return failure(ERROR_CODES.CONFLICT, 'Connect', 'embeddedAccount');
         await tx.insert(platformAudit).values({
           organizationId: id,
           actorUserId: actor.id,
@@ -98,13 +115,22 @@ async function attachAccount(
   id: string,
   accountId: string,
   ready: boolean,
+  reconnectOnly: boolean,
 ) {
   return atomic(db, 'Connect', async (tx) => {
     await requireMembership(tx, actor, id, true);
-    await tx
+    const updated = await tx
       .update(organizations)
       .set({ merchantAccountId: accountId, stripeReady: ready, usesPlatformPayments: false })
-      .where(eq(organizations.id, id));
+      .where(
+        and(
+          eq(organizations.id, id),
+          eq(organizations.embeddedPayments, false),
+          reconnectOnly ? eq(organizations.merchantAccountId, accountId) : undefined,
+        ),
+      )
+      .returning({ id: organizations.id });
+    if (!updated.length) return failure(ERROR_CODES.CONFLICT, 'Connect', 'embeddedAccount');
     await tx
       .insert(platformAudit)
       .values({ organizationId: id, actorUserId: actor.id, action: 'STRIPE_CONNECTED' });

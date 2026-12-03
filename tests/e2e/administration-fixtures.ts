@@ -1,3 +1,4 @@
+import { COMMERCIAL, type ChargeModel } from '../../src/config/commercial';
 import { browserSpace, browserDatabase } from './portal-fixtures';
 import { bankSpace } from './bank-fixtures';
 export const issuer = {
@@ -41,17 +42,10 @@ export async function operationVolume(organizationId: string) {
     [organizationId, crypto.randomUUID()],
   );
 }
-export async function administrationFinance() {
+export async function administrationFinance(chargeModel: ChargeModel = 'DESTINATION') {
   const space = await bankSpace();
   const pool = browserDatabase();
-  await pool.query(
-    "UPDATE bookings SET status='CONFIRMED',confirmed_at=now(),paid_at=now(),locked_until=NULL,payment_mode='STRIPE',commercial_plan='LIBERTE',unit_price_cents=3000,amount_paid_cents=3000,commission_cents=150 WHERE id=$1",
-    [space.bookingId],
-  );
-  const payment = await pool.query<{ id: string }>(
-    "UPDATE financial_payments SET commercial_plan='LIBERTE',public_amount_cents=3000,commission_cents=150,stripe_fee_cents=70,organization_net_cents=2850,status='RECONCILED',paid_at=now(),reconciled_at=now(),payment_reference='pi_administration_test' WHERE booking_id=$1 RETURNING id",
-    [space.bookingId],
-  );
+  const payment = await recordTestCharge(space.bookingId, chargeModel);
   const commission = payment.rows[0]?.id;
   if (!commission) throw Error('Financial test payment required');
   await pool.query(
@@ -73,4 +67,32 @@ export async function administrationFinance() {
     [space.organizationId, space.bookingId, `commission-refund:${crypto.randomUUID()}`],
   );
   return { ...space, commission, credit: credit.rows[0]?.id };
+}
+
+async function recordTestCharge(bookingId: string, model: ChargeModel) {
+  const pool = browserDatabase();
+  const account = `acct_${bookingId}`;
+  const version =
+    model === 'DESTINATION' ? COMMERCIAL.RULE_VERSION : COMMERCIAL.EMBEDDED_RULE_VERSION;
+  await pool.query(
+    `UPDATE bookings SET status='CONFIRMED',confirmed_at=now(),paid_at=now(),locked_until=NULL,
+       payment_mode='STRIPE',commercial_plan='LIBERTE',unit_price_cents=3000,amount_paid_cents=3000,
+       commission_cents=150,charge_model=$2,merchant_account_id=$3,pricing_version=$4 WHERE id=$1`,
+    [bookingId, model, account, version],
+  );
+  return pool.query<{ id: string }>(
+    `UPDATE financial_payments SET commercial_plan='LIBERTE',public_amount_cents=3000,commission_cents=150,
+       commission_refunded_cents=40,stripe_fee_cents=70,organization_net_cents=$2,status='RECONCILED',
+       paid_at=now(),reconciled_at=now(),payment_reference='pi_administration_test',
+       merchant_account_id=$3,charge_account_id=$4,pricing_version=$5,balance_transaction_id=$6
+       WHERE booking_id=$1 RETURNING id`,
+    [
+      bookingId,
+      model === 'DESTINATION' ? 2890 : 2820,
+      account,
+      model === 'DIRECT' ? account : null,
+      version,
+      `txn_${bookingId}`,
+    ],
+  );
 }

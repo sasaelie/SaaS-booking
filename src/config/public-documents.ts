@@ -71,7 +71,7 @@ export const PUBLIC_DOCUMENTS = {
       },
       {
         title: 'Destinataires et séparation des espaces',
-        text: 'Un organisateur accède aux données de sa propre organisation. Les prestataires nécessaires à l’hébergement, à l’envoi des messages ou au paiement interviennent selon les services activés. Stripe traite les paiements en ligne lorsque cette connexion est active. Les prestataires, garanties de transfert et contrats de traitement seront précisés avant l’ouverture commerciale ; aucune localisation exclusivement européenne n’est promise ici.',
+        text: 'Un organisateur accède aux données de sa propre organisation. Les prestataires nécessaires à l’hébergement, à l’envoi des messages ou au paiement interviennent selon les services activés. Lors de l’activation des paiements intégrés, Stripe recueille les renseignements d’identité, d’activité et de versement nécessaires à ses vérifications. La plateforme utilise l’identifiant du compte connecté et son état d’activation pour gérer les encaissements. Les prestataires, garanties de transfert et contrats de traitement seront précisés avant l’ouverture commerciale ; aucune localisation exclusivement européenne n’est promise ici.',
       },
       {
         title: 'Durées de conservation',
@@ -102,7 +102,7 @@ export const PUBLIC_DOCUMENTS = {
       },
       {
         title: 'Formule Liberté',
-        text: 'Liberté ne comporte pas d’abonnement. Deux activités peuvent accepter simultanément de nouvelles réservations, avec des séances illimitées. Les réservations payées supportent 3,5 % + 0,45 € de frais, sans plafond, déduits du prix affiché. Les réservations gratuites ne supportent pas de commission. La signature de la plateforme reste visible.',
+        text: 'Liberté ne comporte pas d’abonnement. Deux activités peuvent accepter simultanément de nouvelles réservations, avec des séances illimitées. La commission de plateforme est de 3,5 % + 0,45 € par réservation payée, sans plafond. Avec les paiements intégrés activés dans votre espace, vous supportez également les frais de traitement de Stripe. Pour les espaces déjà raccordés sous un tarif incluant ces frais, ils restent compris dans la commission Liberté. Le participant paie le prix affiché. Les réservations gratuites ne supportent pas de commission. La signature de la plateforme reste visible.',
       },
       {
         title: 'Formule Studio Pro',

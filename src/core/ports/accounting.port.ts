@@ -4,6 +4,7 @@ export interface AccountingPayment {
   readonly commercialPlan: string;
   readonly currency: string;
   readonly pricingVersion: string;
+  readonly chargeAccountId: string | null;
   readonly publicAmountCents: number;
   readonly commissionCents: number;
   readonly commissionRefundedCents: number;

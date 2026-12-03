@@ -1,3 +1,4 @@
+import { PaymentActivationNote } from '../../../../../_portal/activity/PaymentActivationNote';
 import { canUsePro } from '../../../../../../core/domain/commercial';
 import { PauseForm } from '../../../../../_portal/activity/PauseForm';
 import type { PortalOverview } from '../../../../../../core/ports/portal-models';
@@ -53,7 +54,7 @@ function ActivityDetail({
           </Link>
         }
       />
-      <ActivityMeta activity={activity} organizationId={organizationId} />
+      <ActivityMeta activity={activity} organization={data.organization} />
       <div className="portal-section-heading">
         <h2>{PORTAL.NEXT_SESSIONS}</h2>
       </div>
@@ -137,10 +138,10 @@ function ArchiveActivity({
 
 function ActivityMeta({
   activity,
-  organizationId,
+  organization,
 }: {
   readonly activity: PortalOverview['activities'][number];
-  readonly organizationId: string;
+  readonly organization: PortalOverview['organization'];
 }) {
   return (
     <section className="portal-panel portal-activity-summary">
@@ -150,7 +151,10 @@ function ActivityMeta({
         <span>{PAYMENT_LABELS[activity.paymentMode]}</span>
         <span>{activity.isActive ? PORTAL.ACTIVE : PORTAL.ARCHIVED}</span>
       </div>
-      <AttendeesLink organizationId={organizationId} activityId={activity.id} />
+      {!organization.stripeReady && activity.paymentMode === 'STRIPE' ? (
+        <PaymentActivationNote organizationId={organization.id} />
+      ) : null}
+      <AttendeesLink organizationId={organization.id} activityId={activity.id} />
     </section>
   );
 }

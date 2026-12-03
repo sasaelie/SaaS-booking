@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from './database';
 import { financialFixture, pay } from './financial-fixtures';
 import { portalFixture } from './portal-fixtures';
-import { financialPayments, financialEntries } from '../../src/adapters/db/schema';
+import { financialPayments, financialEntries, organizations } from '../../src/adapters/db/schema';
 import { organizationAccess } from '../../src/adapters/db/schema/saas';
 import { reconcileFinancial } from '../../src/adapters/jobs/reconcile-financial';
 import { required } from '../../src/adapters/db/transaction';
@@ -103,4 +103,41 @@ it('does not include participant ticket volume in platform income', async () => 
     await operator.repository.platform(operator.actor, { search: '', page: 1 }),
   );
   expect(updated.financial?.subscriptionCents).toBe(2900);
+});
+
+it('assigns the direct Liberty processing fee to its organizer, even after a plan change', async () => {
+  const owner = await financialFixture();
+  await db
+    .update(organizations)
+    .set({ embeddedPayments: true })
+    .where(eq(organizations.id, owner.organizationId));
+  const booking = await pay(owner);
+  const [unreconciled] = await db.select().from(financialPayments);
+  expect(unreconciled).toMatchObject({
+    organizationNetCents: null,
+    chargeAccountId: 'acct_fixture',
+  });
+  await db
+    .update(organizationAccess)
+    .set({ complimentary: true })
+    .where(eq(organizationAccess.organizationId, owner.organizationId));
+  required(
+    await reconcileFinancial(db, gateway(booking.bookingId), { bookingId: booking.bookingId }),
+  );
+  const [reconciled] = await db.select().from(financialPayments);
+  expect(reconciled).toMatchObject({
+    organizationNetCents: 2780,
+    stripeFeeCents: 70,
+    commissionCents: 150,
+  });
+  expect(required(await owner.financial.summary(owner.actor, owner.organizationId))).toMatchObject({
+    avoidableCents: 150,
+    stripeFeeCents: 70,
+  });
+  const operator = await portalFixture(true);
+  expect(
+    required(await operator.repository.platform(operator.actor, { search: '', page: 1 })).financial,
+  ).toMatchObject({ commissionGrossCents: 150, stripeFeeCents: 0, commissionNetCents: 150 });
+  const csv = required(await owner.financial.export(owner.actor, owner.organizationId));
+  expect(csv).toContain('"Organisateur"');
 });

@@ -72,6 +72,7 @@ async function checkout(
     successUrl: `${deps.appUrl}/manage#token=${encodeURIComponent(token)}`,
     cancelUrl: `${deps.appUrl}/manage#token=${encodeURIComponent(token)}`,
     merchantAccountId: booking.merchantAccountId,
+    embeddedPayments: booking.embeddedPayments,
     commissionCents: booking.commissionCents,
     chargeModel: booking.chargeModel,
   });

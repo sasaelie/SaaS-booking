@@ -16,7 +16,7 @@ export function PlatformFinance({ data }: { readonly data: PlatformOverview }) {
           <dd>{formatMoney(finance.commissionGrossCents, 'EUR')}</dd>
         </div>
         <div>
-          <dt>Frais Stripe financés par ces commissions</dt>
+          <dt>Frais Stripe à la charge de la plateforme sur les réservations Liberté</dt>
           <dd>{formatMoney(finance.stripeFeeCents, 'EUR')}</dd>
         </div>
         <div>

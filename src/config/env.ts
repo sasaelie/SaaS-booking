@@ -41,6 +41,10 @@ export const EnvironmentSchema = z
     JOBS_MODE: z.enum(['disabled', 'notifications', 'all']).optional(),
     JOBS_CREATED_SINCE: z.iso.datetime().optional(),
     BETTER_AUTH_SECRET: optionalSecret,
+    STRIPE_PUBLISHABLE_KEY: z
+      .string()
+      .regex(/^pk_(test|live)_\S+$/u)
+      .optional(),
     STRIPE_CONNECT_CLIENT_ID: z.string().startsWith('ca_').optional(),
     STRIPE_CONNECT_WEBHOOK_SECRET: z.string().startsWith('whsec_').optional(),
     STRIPE_PRO_MONTHLY_PRICE_ID: z.string().startsWith('price_').optional(),

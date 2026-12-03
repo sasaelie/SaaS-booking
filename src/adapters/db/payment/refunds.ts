@@ -18,6 +18,7 @@ export async function queueRefund(
     amountCents: amount,
     merchantAccountId: booking.merchantAccountId,
     chargeModel: booking.chargeModel,
+    commissionCents: booking.commissionCents,
     idempotencyKey: key,
   });
 }

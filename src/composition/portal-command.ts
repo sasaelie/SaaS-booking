@@ -16,10 +16,11 @@ export function dispatchPortal(
       return dispatchCommercial(services, command);
     case 'appearance':
       return services.organizations.appearance(command.input);
+    case 'embedded-stripe-session':
+    case 'refresh-embedded-stripe':
     case 'connect-stripe':
-      return services.connect.authorize(command.input);
     case 'platform-stripe':
-      return services.connect.platform(command.input);
+      return dispatchConnect(services, command);
     case 'publish-test-booking':
     case 'update-activity':
     case 'publish-activity':
@@ -58,5 +59,30 @@ function dispatchManagement(
       return services.management.publish(command.input);
     case 'add-session':
       return services.management.addSession(command.input);
+  }
+}
+
+function dispatchConnect(
+  services: PortalServices,
+  command: Extract<
+    PortalCommand,
+    {
+      action:
+        | 'embedded-stripe-session'
+        | 'refresh-embedded-stripe'
+        | 'connect-stripe'
+        | 'platform-stripe';
+    }
+  >,
+) {
+  switch (command.action) {
+    case 'embedded-stripe-session':
+      return services.connect.embeddedSession(command.input);
+    case 'refresh-embedded-stripe':
+      return services.connect.refreshEmbedded(command.input);
+    case 'connect-stripe':
+      return services.connect.authorize(command.input);
+    case 'platform-stripe':
+      return services.connect.platform(command.input);
   }
 }

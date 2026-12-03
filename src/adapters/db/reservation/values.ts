@@ -61,10 +61,12 @@ function pricingSnapshot(activity: InsertContext['activity'], remaining: number,
   );
   return {
     commercialPlan: quote.plan,
-    pricingVersion: quote.ruleVersion,
+    pricingVersion: activity.embeddedPayments
+      ? COMMERCIAL.EMBEDDED_RULE_VERSION
+      : quote.ruleVersion,
     commissionCents: quote.commissionCents,
     chargeModel:
-      quote.plan === COMMERCIAL.LIBERTE && quote.amountCents > 0
+      quote.plan === COMMERCIAL.LIBERTE && quote.amountCents > 0 && !activity.embeddedPayments
         ? COMMERCIAL.DESTINATION
         : COMMERCIAL.DIRECT,
   };

@@ -4,7 +4,7 @@ export const MARKETING = {
   CATEGORY: 'Réservations en ligne',
   TITLE: 'Réservations en ligne pour ateliers et associations',
   DESCRIPTION:
-    'Un logiciel de réservation en ligne pour ateliers, clubs et associations : calendrier, inscriptions, paiements Bancontact et carte, reports et comptabilité.',
+    'Gérez le calendrier, les inscriptions et la comptabilité de votre atelier, club ou association. Acceptez les paiements par carte et, selon disponibilité, par Bancontact.',
   EYEBROW: 'Pour les ateliers, indépendants, clubs et associations',
   HERO_FIRST: 'Vos réservations en ligne.',
   HERO_SECOND: 'Du temps pour ce qui compte.',

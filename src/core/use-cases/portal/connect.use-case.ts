@@ -9,6 +9,22 @@ export class ConnectUseCase {
     private readonly identity: PortalIdentityPort,
     private readonly gateway: ConnectGatewayPort,
   ) {}
+  embeddedSession(raw: unknown) {
+    return withPortalActor(this.identity, 'Connect', async (actor) => {
+      const id = z.uuid().safeParse(raw);
+      return id.success
+        ? this.gateway.embeddedSession(actor, id.data)
+        : failure(ERROR_CODES.VALIDATION_FAILED, 'Connect', 'embeddedSession');
+    });
+  }
+  refreshEmbedded(raw: unknown) {
+    return withPortalActor(this.identity, 'Connect', async (actor) => {
+      const id = z.uuid().safeParse(raw);
+      return id.success
+        ? this.gateway.refreshEmbedded(actor, id.data)
+        : failure(ERROR_CODES.VALIDATION_FAILED, 'Connect', 'refreshEmbedded');
+    });
+  }
   authorize(raw: unknown) {
     return withPortalActor(this.identity, 'Connect', async (actor) => {
       const id = z.uuid().safeParse(raw);
