@@ -62,7 +62,7 @@ test('shows both offers clearly on mobile and enforces Pro routes for a Liberty 
   await suspensionRemainsVisible(page, space.organizationId);
   await page.goto(`/${space.slug}`);
   await expect(
-    page.getByRole('link', { name: 'Propulsé par Studio Créatif 360', exact: true }),
+    page.getByRole('link', { name: 'Propulsé par MTVC', exact: true }),
   ).toBeVisible();
   await noHorizontalOverflow(page);
 });
@@ -84,7 +84,7 @@ test('offers a vector QR PDF, real accounting export and unbranded public pages 
   expect(await csv.text()).toContain('stripe_reel_centimes');
   await page.goto(`/${space.slug}`);
   await expect(
-    page.getByRole('link', { name: 'Propulsé par Studio Créatif 360', exact: true }),
+    page.getByRole('link', { name: 'Propulsé par MTVC', exact: true }),
   ).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`/app/${space.organizationId}/abonnement`);
@@ -132,7 +132,7 @@ test('books a free Liberty activity without a gateway debit and persists the fin
   const email = `liberty-${crypto.randomUUID()}@example.com`;
   await page.goto(`/${space.slug}/${space.activityId}`);
   await expect(
-    page.getByRole('link', { name: 'Propulsé par Studio Créatif 360', exact: true }),
+    page.getByRole('link', { name: 'Propulsé par MTVC', exact: true }),
   ).toBeVisible();
   await showPlanningDay(page);
   await page.locator('.planning-event:not(:disabled)').first().click();

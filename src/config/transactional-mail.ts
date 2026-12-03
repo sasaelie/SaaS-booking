@@ -1,10 +1,12 @@
+import { PLATFORM_BRAND } from './platform-brand';
+
 export const TRANSACTIONAL_MAIL = {
   JOB_TYPES: ['CONFIRMATION', 'REMINDER', 'EVENT_UPDATE', 'VOUCHER', 'CANCELLATION'],
-  PLATFORM_NAME: 'MTVC',
+  PLATFORM_NAME: PLATFORM_BRAND.NAME,
   REPLY_LABEL: 'Adresse de réponse aux e-mails',
   REPLY_HINT:
     'Facultatif. Utilisez l’adresse vérifiée d’un responsable de cet espace. Les participants la verront lorsqu’ils répondent aux messages.',
-  ORGANIZATION_SUFFIX: 'via MTVC',
+  ORGANIZATION_SUFFIX: `via ${PLATFORM_BRAND.NAME}`,
   NAME_MAX: 120,
   TIMEOUT_MS: 10000,
   MAX_ATTEMPTS: 6,

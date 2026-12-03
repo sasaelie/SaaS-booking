@@ -1,3 +1,5 @@
+import { PLATFORM_BRAND } from './platform-brand';
+
 export const ADMIN_SECURITY = {
   PATH: '/compte/securite',
   API: '/api/compte/securite',
@@ -55,7 +57,7 @@ export const ADMIN_SECURITY = {
     'Une vérification récente et votre mot de passe sont nécessaires pour ajouter ou retirer une méthode et renouveler vos codes.',
   LAST_KEY:
     'Conservez une autre méthode confirmée avant de retirer la dernière, ou désactivez explicitement la protection.',
-  RP_NAME: 'Studio Créatif 360',
+  RP_NAME: PLATFORM_BRAND.NAME,
   KEY_MAX: 5,
   TRANSPORT_MAX: 7,
   DOWNLOAD_REVOKE_MS: 1000,
