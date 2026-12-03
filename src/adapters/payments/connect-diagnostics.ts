@@ -6,6 +6,7 @@ import { ok } from '../../lib/result';
 
 type Operation = 'provisionAccount' | 'embeddedSession' | 'refreshEmbedded';
 const MAX_HTTP_STATUS = 599;
+const PLATFORM_PROFILE_URL = 'https://dashboard.stripe.com/settings/connect/platform-profile';
 const errorTypes = new Map([
   ['StripeAuthenticationError', 'authentication'],
   ['StripePermissionError', 'permission_denied'],
@@ -45,8 +46,10 @@ function reason(error: Stripe.errors.StripeError): string {
     /only create (?:new )?accounts if you(?:'ve| have) signed up for connect/i.test(error.message)
   )
     return 'connect_not_activated';
-  if (/dashboard\.stripe\.com\/settings\/connect\/platform-profile\b/i.test(error.message))
-    return 'connect_platform_profile_required';
+  const mentionsPlatformProfile = error.message
+    .split(/[\s<>()"']+/u)
+    .some((word) => word.replace(/[.,;:!?]+$/u, '') === PLATFORM_PROFILE_URL);
+  if (mentionsPlatformProfile) return 'connect_platform_profile_required';
   return errorTypes.get(error.type) ?? 'provider_error';
 }
 

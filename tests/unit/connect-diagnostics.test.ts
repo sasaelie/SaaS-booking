@@ -27,6 +27,19 @@ it.each([
     }),
     'connect_platform_profile_required',
   ],
+  [
+    new Stripe.errors.StripeInvalidRequestError({
+      message:
+        'Please visit https://other.example/https://dashboard.stripe.com/settings/connect/platform-profile.',
+    }),
+    'invalid_request',
+  ],
+  [
+    new Stripe.errors.StripeInvalidRequestError({
+      message: 'Please visit https://dashboard.stripe.com/settings/connect/platform-profile/other.',
+    }),
+    'invalid_request',
+  ],
 ])('records only the normalized server diagnostic', async (error, expected) => {
   const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   const result = await callEmbeddedStripe('provisionAccount', () => Promise.reject(error));
