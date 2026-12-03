@@ -1,3 +1,5 @@
+import { PLATFORM_BRAND } from './platform-brand';
+
 export const ADMIN_CODES = {
   TABS: [
     ['passkey', 'Biométrie'],
@@ -41,7 +43,7 @@ export const ADMIN_CODES = {
   EMAIL_EXPIRY: 'Le code expire après 5 minutes et fonctionne une seule fois.',
   EMAIL_RETRY: 'Nouvel envoi disponible dans',
   EMAIL_SUBJECT: 'Votre code de vérification pour l’administration',
-  EMAIL_TEXT: 'Confirmez votre accès à l’administration de Studio Créatif 360 avec ce code :',
+  EMAIL_TEXT: `Utilisez ce code pour confirmer votre accès à l’administration de ${PLATFORM_BRAND.NAME}.`,
   EMAIL_FOOTER:
     'Ce code expire après 5 minutes et fonctionne une seule fois. Si vous n’avez pas demandé cette vérification, ignorez ce message et vérifiez la sécurité de votre compte. Ne communiquez jamais ce code à une autre personne.',
   CODE: 'Code à 6 chiffres',
