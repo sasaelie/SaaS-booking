@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { browserDatabase, browserSpace } from './portal-fixtures';
 import { DrizzleActivityRepository } from '../../src/adapters/db/drizzle-activity.repository';
 import { DrizzleSessionRepository } from '../../src/adapters/db/drizzle-session.repository';
+import { DrizzleBankRepository } from '../../src/adapters/db/drizzle-bank.repository';
 import { generateDynamicTerms } from '../../src/core/domain/terms-generator';
 import { parseBookingInput } from '../../src/core/domain/booking-validation';
 import { signSelfCancelToken } from '../../src/core/domain/self-service-token';
@@ -46,6 +47,29 @@ export async function bankSpace() {
   );
   const token = await manageToken(space.organizationId, booking.bookingId);
   return { ...space, token, bookingId: booking.bookingId };
+}
+
+export async function unrelatedBankConfirmation() {
+  const { organizationId, bookingId } = await bankSpace();
+  const pool = browserDatabase();
+  required(
+    await new DrizzleBankRepository(drizzle(pool)).finalizeAdminBankDecisionAtomically({
+      organizationId,
+      bookingId,
+      decision: 'APPROVE',
+      reference: 'Test',
+      now: new Date(),
+    }),
+  );
+  const key = `confirmation:${bookingId}`;
+  await pool.query("UPDATE outbox_jobs SET available_at='epoch' WHERE deduplication_key=$1", [key]);
+  return async () => {
+    const result = await pool.query<{ attempts: number }>(
+      'SELECT attempts FROM outbox_jobs WHERE deduplication_key=$1',
+      [key],
+    );
+    return result.rows[0]?.attempts;
+  };
 }
 
 async function manageToken(organizationId: string, bookingId: string) {
