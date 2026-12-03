@@ -3,6 +3,44 @@ import { browserSpace, browserDatabase, closeBrowserDatabase } from './portal-fi
 import { externalWebsite } from './embed-fixtures';
 import { EMBED_HEALTH as H } from '../../src/config/embed-health';
 test.afterAll(closeBrowserDatabase);
+test('keeps the close button under the pointer when the floating calendar becomes ready', async ({
+  page,
+  baseURL,
+}) => {
+  if (!baseURL) throw Error('Base URL required');
+  const site = await externalWebsite({ slug: 'atelier' }, 'floating', baseURL);
+  try {
+    await page.route(`${baseURL}/embed/atelier`, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Calendrier</title>' }),
+    );
+    await page.goto(site.url);
+    const open = page.getByRole('button', { name: 'Réserver', exact: true });
+    await open.click();
+    const close = page.getByRole('button', { name: 'Fermer la réservation', exact: true });
+    const bounds = await close.boundingBox();
+    if (!bounds) throw Error('Close button has no bounds');
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page
+      .frameLocator('iframe')
+      .locator('body')
+      .evaluate(
+        (_, data) => {
+          parent.postMessage(data.message, data.origin);
+        },
+        { message: { type: H.READY, version: H.VERSION, status: 'ready' }, origin: site.url },
+      );
+    await expect(page.locator('[data-booking-widget]')).toHaveAttribute(
+      'data-booking-state',
+      'ready',
+    );
+    await page.mouse.up();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(open).toBeFocused();
+  } finally {
+    await site.close();
+  }
+});
 test('waits for a real frame reply, rejects forged messages and allows a controlled retry', async ({
   page,
   baseURL,
