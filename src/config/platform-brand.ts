@@ -1,1 +1,1 @@
-export const PLATFORM_BRAND = { NAME: 'Studio Créatif 360', MONOGRAM: '360' } as const;
+export const PLATFORM_BRAND = { NAME: 'MTVC', MONOGRAM: 'M' } as const;
