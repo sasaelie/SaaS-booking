@@ -51,6 +51,8 @@ export const SAAS = {
     'nouveau-mot-de-passe',
     'widget.js',
     'plateforme',
+    'demo',
+    'ateliers-mtvc-demo',
     'mentions-legales',
     'confidentialite',
     'conditions',

@@ -2,7 +2,7 @@ export const widgetSetup = `
  const script=document.currentScript;if(!script)return;
  const organization=script.dataset.organization,activity=script.dataset.activity;
  if(!organization||!/^[a-z0-9-]+$/.test(organization)||(activity!==undefined&&!/^[a-f0-9-]{36}$/.test(activity)))return;
- const origin=new URL(script.src).origin,floating=script.dataset.mode==='floating';
+ const origin=bookingOrigin??new URL(script.src).origin,floating=script.dataset.mode==='floating';
  const source=origin+'/embed/'+organization+(activity?'/'+activity:'');
  const publicUrl=origin+'/'+organization+(activity?'/'+activity:'');
  const diagnostic=new URL(location.href).searchParams.get(T.DIAGNOSTIC_PARAM)===organization;

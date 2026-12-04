@@ -23,7 +23,8 @@ export function contentSecurityPolicy(
   ].join('; ');
 }
 function frameSources(path: string, bookingUrl?: string) {
-  if (!bookingUrl || !path.startsWith('/app/') || !path.endsWith('/partager')) return "'self'";
+  const sharePage = path.startsWith('/app/') && path.endsWith('/partager');
+  if (!bookingUrl || (path !== '/demo' && !sharePage)) return "'self'";
   try {
     const url = new URL(bookingUrl);
     return url.protocol === 'https:' && !url.username && !url.password

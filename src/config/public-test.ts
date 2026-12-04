@@ -60,6 +60,7 @@ export function publicTestPath(path: string, settings: Settings) {
 const PUBLIC_TEST_RESERVED = [
   'app',
   'plateforme',
+  'demo',
   'apercu-site',
   'apercu-site-prive',
   'api',
