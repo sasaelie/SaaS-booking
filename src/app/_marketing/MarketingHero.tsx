@@ -2,8 +2,10 @@ import { AppLink as Link } from '../_ui/AppLink';
 import { MARKETING as UI } from '../../config/marketing';
 import { HomeActions } from '../_auth/HomeActions';
 import { IceIcon } from '../_ui/IceIcon';
+import { DISCOVERY_DEMO, discoveryDemoOrigin } from '../../config/discovery-demo';
 import { BookingPreview } from './BookingPreview';
 export function MarketingHero({ name }: { readonly name: string | null }) {
+  const demo = discoveryDemoOrigin();
   return (
     <section className="marketing-hero marketing-container" aria-labelledby="accueil-titre">
       <div className="marketing-hero-copy">
@@ -22,8 +24,8 @@ export function MarketingHero({ name }: { readonly name: string | null }) {
             </li>
           ))}
         </ul>
-        <Link className="marketing-text-link" href="#fonctionnement">
-          {UI.DISCOVER}
+        <Link className="marketing-text-link" href={demo ? DISCOVERY_DEMO.PATH : '#fonctionnement'}>
+          {demo ? DISCOVERY_DEMO.LINK : UI.DISCOVER}
           <IceIcon name="arrow" />
         </Link>
       </div>

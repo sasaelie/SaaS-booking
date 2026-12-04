@@ -7,7 +7,11 @@ import { useMarketingDemo } from './MarketingDemo';
 import { DemoDraft } from './DemoDraft';
 import { PreviewActivity } from './PreviewActivity';
 type Example = (typeof UI.EXAMPLES)[number];
-export function BookingPreview({ connected }: { readonly connected: boolean }) {
+interface PreviewProps {
+  readonly connected: boolean;
+  readonly discovery?: boolean;
+}
+export function BookingPreview({ connected, discovery = false }: PreviewProps) {
   const { example, session, dispatch, state, transitions } = useMarketingDemo();
   return (
     <DemoRegion className="marketing-preview-wrap">
@@ -36,7 +40,7 @@ export function BookingPreview({ connected }: { readonly connected: boolean }) {
                   selected={session.label}
                   onSelect={(index) => dispatch({ type: 'session', index })}
                 />
-                <PreviewActions connected={connected} />
+                <PreviewActions connected={connected} discovery={discovery} />
               </>
             )}
           </div>
@@ -46,7 +50,13 @@ export function BookingPreview({ connected }: { readonly connected: boolean }) {
     </DemoRegion>
   );
 }
-function PreviewActions({ connected }: { readonly connected: boolean }) {
+function PreviewActions({
+  connected,
+  discovery,
+}: {
+  readonly connected: boolean;
+  readonly discovery: boolean;
+}) {
   const { state, session, dispatch, booked } = useMarketingDemo();
   return (
     <>
@@ -65,13 +75,15 @@ function PreviewActions({ connected }: { readonly connected: boolean }) {
         {UI.SIMULATE}
         <IceIcon name="arrow" />
       </button>
-      <Link
-        className="liquid-ice-button portal-button marketing-preview-cta"
-        href={connected ? '/app' : '/inscription'}
-      >
-        {connected ? UI.CONNECTED_ACTION : UI.ACTION}
-        <IceIcon name="arrow" />
-      </Link>
+      {!discovery && (
+        <Link
+          className="liquid-ice-button portal-button marketing-preview-cta"
+          href={connected ? '/app' : '/inscription'}
+        >
+          {connected ? UI.CONNECTED_ACTION : UI.ACTION}
+          <IceIcon name="arrow" />
+        </Link>
+      )}
     </>
   );
 }

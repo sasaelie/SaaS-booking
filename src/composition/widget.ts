@@ -1,4 +1,4 @@
 import { widgetSource } from '../adapters/share/widget-source';
-export function publicWidgetScript() {
-  return widgetSource();
+export function publicWidgetScript(bookingOrigin?: string) {
+  return widgetSource(bookingOrigin);
 }
