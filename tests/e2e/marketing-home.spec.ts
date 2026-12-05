@@ -6,6 +6,7 @@ test('makes the product and the real account action visible at common viewport s
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
+    await expect(page.locator('.staging-notice')).toHaveCount(0);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Vos réservations en ligne.',
     );
@@ -18,6 +19,8 @@ test('makes the product and the real account action visible at common viewport s
   }
   await page.getByRole('link', { name: 'Créer un compte organisateur', exact: true }).click();
   await expect(page).toHaveURL('/inscription');
+  if (process.env['STAGING_BROWSER_TEST'] === 'true')
+    await expect(page.locator('.staging-notice')).toBeVisible();
   await expect(page.getByLabel('Adresse e-mail', { exact: true })).toBeVisible();
 });
 test('keeps examples local, accessible and clearly fictional before a real signup link', async ({
