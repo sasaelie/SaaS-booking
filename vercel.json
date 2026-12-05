@@ -1,5 +1,28 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["arn1"],
-  "crons": [{ "path": "/api/jobs", "schedule": "0 5 * * *" }]
+  "regions": [
+    "arn1"
+  ],
+  "crons": [
+    {
+      "path": "/api/jobs",
+      "schedule": "0 5 * * *"
+    }
+  ],
+  "env": {
+    "APP_ENVIRONMENT": "staging",
+    "PAYMENTS_ENABLED": "false",
+    "STRIPE_TEST_ENABLED": "true",
+    "PUBLIC_TEST_MODE": "false",
+    "NEXT_PUBLIC_APP_URL": "https://saas-booking-git-pilote-versement-elis-projects-ddf0bd9d.vercel.app"
+  },
+  "build": {
+    "env": {
+      "APP_ENVIRONMENT": "staging",
+      "PAYMENTS_ENABLED": "false",
+      "STRIPE_TEST_ENABLED": "true",
+      "PUBLIC_TEST_MODE": "false",
+      "NEXT_PUBLIC_APP_URL": "https://saas-booking-git-pilote-versement-elis-projects-ddf0bd9d.vercel.app"
+    }
+  }
 }
