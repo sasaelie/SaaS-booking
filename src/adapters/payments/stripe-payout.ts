@@ -24,6 +24,10 @@ export async function reconcileStripePayout(
     if (payout.currency !== 'eur' || payout.status !== 'paid')
       return failure(ERROR_CODES.CONFLICT, 'FinancialPayout', 'pending');
     if (!payout.automatic) return ok({ status: 'MANUAL_UNALLOCATED', paymentReferences: [] });
+    if (payout.reconciliation_status === 'not_applicable')
+      return ok({ status: payout.reconciliation_status, paymentReferences: [] });
+    if (payout.reconciliation_status !== 'completed')
+      return failure(ERROR_CODES.CONFLICT, 'FinancialPayout', 'reconciliationPending');
     const references: string[] = [];
     for await (const transaction of stripe.balanceTransactions.list(
       {
